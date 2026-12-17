@@ -52,6 +52,12 @@ class User(AuditMixin, Base):
     password_hash: Mapped[str] = mapped_column(Text, nullable=False)
     display_name: Mapped[str] = mapped_column(String(80), nullable=False)
     target_daily_seconds: Mapped[int] = mapped_column(Integer, nullable=False, default=34200)
+    # Company expectation (informational): e.g. 9h/day within a 09:00–18:00 window.
+    company_expected_daily_seconds: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=32400
+    )
+    work_window_start: Mapped[str] = mapped_column(String(5), nullable=False, default="09:00")
+    work_window_end: Mapped[str] = mapped_column(String(5), nullable=False, default="18:00")
     calculation_basis: Mapped[str] = mapped_column(
         String(20), nullable=False, default="COMBINED_FLOOR"
     )

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -21,11 +22,20 @@ router = APIRouter(prefix="/settings", tags=["settings"])
 class SettingsPatch(BaseModel):
     display_name: str | None = None
     target_daily_seconds: int | None = None
+    company_expected_daily_seconds: int | None = None
+    work_window_start: str | None = None
+    work_window_end: str | None = None
     calculation_basis: str | None = None
     default_currency: str | None = None
     theme: str | None = None
     leave_policy: dict[str, Any] | None = None
     confirm_policy: bool | None = None
+
+
+def _check_hhmm(value: str, field: str) -> str:
+    if not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", value):
+        raise HTTPException(422, detail=f"{field} must be HH:MM (24-hour)")
+    return value
 
 
 def _payload(user: User) -> dict[str, object]:
@@ -62,6 +72,22 @@ def patch_settings(
                 422, detail="target_daily_seconds must be between 7h and 12h in 15-minute steps"
             )
         user.target_daily_seconds = body.target_daily_seconds
+    if body.company_expected_daily_seconds is not None:
+        if body.company_expected_daily_seconds not in VALID_TARGETS:
+            raise HTTPException(
+                422,
+                detail="company_expected_daily_seconds must be between 7h and 12h "
+                "in 15-minute steps",
+            )
+        user.company_expected_daily_seconds = body.company_expected_daily_seconds
+    new_start, new_end = user.work_window_start, user.work_window_end
+    if body.work_window_start is not None:
+        new_start = _check_hhmm(body.work_window_start, "work_window_start")
+    if body.work_window_end is not None:
+        new_end = _check_hhmm(body.work_window_end, "work_window_end")
+    if new_start >= new_end:
+        raise HTTPException(422, detail="work window end must be after start")
+    user.work_window_start, user.work_window_end = new_start, new_end
     if body.calculation_basis is not None:
         if body.calculation_basis not in VALID_BASES:
             raise HTTPException(

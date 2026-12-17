@@ -140,6 +140,9 @@ export function DashboardPage() {
           </div>
           <div className="pb-1.5 text-xs text-slate-500">
             {summary ? `${summary.from} → ${summary.to}` : ""} · target {fmtDuration(target)}
+            {settings.company_expected_daily_seconds != null && (
+              <div>Company expectation: {fmtDuration(settings.company_expected_daily_seconds)}/day · window {settings.work_window_start}–{settings.work_window_end}</div>
+            )}
           </div>
         </div>
       )}

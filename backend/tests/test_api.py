@@ -169,6 +169,36 @@ def test_settings_update_and_policy_confirmation(client: TestClient) -> None:
         client.patch(f"{API}/settings", headers=h, json={"target_daily_seconds": 46800}).status_code
         == 422
     )
+    # company expectation: defaults 9h / 09:00-18:00, editable, validated
+    assert s["company_expected_daily_seconds"] == 32400
+    assert s["work_window_start"] == "09:00" and s["work_window_end"] == "18:00"
+    r = client.patch(
+        f"{API}/settings",
+        headers=h,
+        json={
+            "company_expected_daily_seconds": 33300,
+            "work_window_start": "09:30",
+            "work_window_end": "18:30",
+        },
+    )
+    assert r.status_code == 200
+    updated = r.json()
+    assert updated["company_expected_daily_seconds"] == 33300
+    assert updated["work_window_start"] == "09:30" and updated["work_window_end"] == "18:30"
+    assert (
+        client.patch(f"{API}/settings", headers=h, json={"work_window_start": "9:00"}).status_code
+        == 422
+    )
+    assert (
+        client.patch(f"{API}/settings", headers=h, json={"work_window_start": "19:00"}).status_code
+        == 422
+    )
+    assert (
+        client.patch(
+            f"{API}/settings", headers=h, json={"company_expected_daily_seconds": 100}
+        ).status_code
+        == 422
+    )
     r = client.patch(
         f"{API}/settings",
         headers=h,

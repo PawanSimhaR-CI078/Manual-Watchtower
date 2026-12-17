@@ -160,3 +160,10 @@ Newest entries last. Never fabricate results; record only what was actually obse
 - `README.md` rewritten to reflect the current built app (features, stack, layout, setup/run, loader CLI, config, data notes, docs).
 - `documents/context.md` updated: current commit, DB at `0002_flexible_target`, owner account exists, flexible target changes, owner working-pattern doc.
 - No code changed; live server still healthy at http://127.0.0.1:8000 (setup_required=false → owner account exists).
+
+## 2026-12-17 — Company expectation stored in DB (migration 0003)
+
+- `users` now stores `company_expected_daily_seconds` (default 32400 = 9h), `work_window_start` (default "09:00"), `work_window_end` (default "18:00"); migration `0003_company_expectation` applied to real DB (owner row: 32400, 09:00, 18:00).
+- Settings PATCH/GET and `/auth/me` expose and validate these (expected target 7h–12h in 15-min steps; window HH:MM, end after start).
+- UI: Settings → "Company expectation (informational)" with hours/minutes dropdowns + start/end time inputs; Dashboard shows "Company expectation: 9h/day · window 09:00–18:00" next to target info.
+- Tests: 56 passed (added company expectation defaults/update/validation asserts); ruff/format/mypy clean; frontend typecheck/build clean; server restarted.

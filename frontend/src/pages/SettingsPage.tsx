@@ -35,6 +35,9 @@ export function SettingsPage() {
       setForm({
         display_name: s.display_name,
         target_daily_seconds: s.target_daily_seconds,
+        company_expected_daily_seconds: s.company_expected_daily_seconds,
+        work_window_start: s.work_window_start,
+        work_window_end: s.work_window_end,
         calculation_basis: s.calculation_basis,
         default_currency: s.default_currency,
         theme: s.theme,
@@ -133,6 +136,31 @@ export function SettingsPage() {
                   <option value="light">Light</option>
                   <option value="dark">Dark</option>
                 </select>
+              </div>
+            </div>
+            <div className="border-t border-slate-200 pt-4 dark:border-slate-800">
+              <h3 className="mb-2 text-sm font-semibold">Company expectation (informational)</h3>
+              <p className="mb-3 text-xs text-slate-500">What the company expects — not forced on your daily target. Used as a reference for 9:00–18:00 window and 9h/day; your own target above stays flexible.</p>
+              <div className="grid gap-3 sm:grid-cols-3">
+                <div>
+                  <label className="label">Expected daily (hours · minutes)</label>
+                  <div className="flex gap-2">
+                    <select className="input" aria-label="Expected hours" value={Math.floor((form.company_expected_daily_seconds || 32400) / 3600)} onChange={(e) => setForm({ ...form, company_expected_daily_seconds: Number(e.target.value) * 3600 + ((form.company_expected_daily_seconds || 32400) % 3600) })}>
+                      {[7, 8, 9, 10, 11, 12].map((h) => <option key={h} value={h}>{h} h</option>)}
+                    </select>
+                    <select className="input" aria-label="Expected minutes" value={Math.floor(((form.company_expected_daily_seconds || 32400) % 3600) / 60)} onChange={(e) => setForm({ ...form, company_expected_daily_seconds: Math.floor((form.company_expected_daily_seconds || 32400) / 3600) * 3600 + Number(e.target.value) * 60 })}>
+                      {[0, 15, 30, 45].map((m) => <option key={m} value={m}>{String(m).padStart(2, "0")} m</option>)}
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label className="label">Work window starts</label>
+                  <input type="time" className="input" value={form.work_window_start || "09:00"} onChange={(e) => setForm({ ...form, work_window_start: e.target.value })} />
+                </div>
+                <div>
+                  <label className="label">Work window ends</label>
+                  <input type="time" className="input" value={form.work_window_end || "18:00"} onChange={(e) => setForm({ ...form, work_window_end: e.target.value })} />
+                </div>
               </div>
             </div>
             <button className="btn-primary" onClick={() => save()} disabled={busy}><Save size={16} /> Save profile</button>
