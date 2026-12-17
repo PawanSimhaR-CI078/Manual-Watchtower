@@ -5,6 +5,14 @@ import { api } from "../api";
 import { Badge, Card, ErrorBox, PageHeader, Spinner, Stat } from "../components/ui";
 import { fmtDuration, todayIso } from "../lib/format";
 
+const EXIT_TARGETS = [
+  { seconds: 32400, label: "9:00 (9h)" },
+  { seconds: 33300, label: "9:15 (9h 15m)" },
+  { seconds: 34200, label: "9:30 (9h 30m)" },
+  { seconds: 35100, label: "9:45 (9h 45m)" },
+  { seconds: 36000, label: "10:00 (10h)" },
+];
+
 const STATUS_COLORS: Record<string, string> = {
   ATTENDANCE: "#22c55e",
   WEEKLY_OFF: "#94a3b8",
@@ -261,8 +269,13 @@ export function DashboardPage() {
                   <input className="input" value={exitForm.check_in} onChange={(e) => setExitForm({ ...exitForm, check_in: e.target.value })} placeholder="09:00:00" />
                 </div>
                 <div>
-                  <label className="label">Target (hours)</label>
-                  <input className="input" type="number" step="0.25" min="0" max="24" value={+(exitForm.target_seconds / 3600).toFixed(2)} onChange={(e) => setExitForm({ ...exitForm, target_seconds: Math.round(Number(e.target.value) * 3600) })} />
+                  <label className="label">Target</label>
+                  <select className="input" value={exitForm.target_seconds} onChange={(e) => setExitForm({ ...exitForm, target_seconds: Number(e.target.value) })}>
+                    {!EXIT_TARGETS.some((t) => t.seconds === exitForm.target_seconds) && (
+                      <option value={exitForm.target_seconds}>{fmtDuration(exitForm.target_seconds)}</option>
+                    )}
+                    {EXIT_TARGETS.map((t) => <option key={t.seconds} value={t.seconds}>{t.label}</option>)}
+                  </select>
                 </div>
                 <div>
                   <label className="label">Break (minutes)</label>
