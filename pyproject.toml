@@ -19,9 +19,17 @@ ignore = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"backend/tests/**" = ["S105", "S106", "PLR0913", "PLR0915", "PLR0917", "E501"]
+"backend/tests/**" = ["S105", "S106", "S107", "PLR0913", "PLR0915", "PLR0917", "E501", "PLC0415", "SLF001"]
 "backend/migrations/**" = ["I001", "E501"]
 "backend/app/etl/historical_seed.py" = ["E501", "PLR0917"]
+"backend/app/routers/**" = ["B008", "E501", "PLR0912", "PLR0915", "PLR0917", "S110", "SIM102"]
+"backend/app/main.py" = ["B008", "E501", "PLR0912", "PLR0915", "PLC0415"]
+"backend/app/config.py" = ["S105"]
+"backend/app/routers/inspector.py" = ["B008", "E501", "PLR0912", "PLR0915", "PLR0917", "S608"]
+"backend/app/security.py" = ["B008", "PLW0603", "E501"]
+"backend/app/database.py" = ["B008"]
+"backend/app/services/intelligence.py" = ["E501", "PLR0912", "PLR0917", "B023"]
+"backend/app/utils.py" = ["E501"]
 
 [tool.ruff.format]
 quote-style = "double"

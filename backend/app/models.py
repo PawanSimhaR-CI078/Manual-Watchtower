@@ -13,7 +13,7 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
 )
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
 def utcnow() -> str:
@@ -209,6 +209,9 @@ class Expense(AuditMixin, Base):
     amount_minor: Mapped[int] = mapped_column(Integer, nullable=False)
     currency_code: Mapped[str] = mapped_column(String(3), nullable=False, default="INR")
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+    category: Mapped[ExpenseCategory] = relationship(lazy="joined")
+    payment_method: Mapped[PaymentMethod] = relationship(lazy="joined")
 
 
 class CategoryBudget(AuditMixin, Base):
