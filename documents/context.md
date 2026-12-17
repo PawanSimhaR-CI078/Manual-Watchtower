@@ -7,10 +7,10 @@
 
 - **Phase:** 1 domain/requirements done except owner-gated 1.3/1.9 (OPEN-1..10 remain provisional).
   **Phases 2–5 built and running** at `http://127.0.0.1:8000` (FastAPI + built React SPA).
-- **Latest commit on `main`:** `d7f55e1` (flexible daily target 7h–12h in 15-minute steps) + docs
-  commit after this update.
+- **Latest commit on `main`:** `ee524d9` (migration `0003_company_expectation`: company expected
+  hours + 09:00–18:00 window stored on `users`, editable in Settings, shown on Dashboard).
 - **Application state:** real DB `backend/data/manual_watchtower.db` migrated to
-  `0002_flexible_target`, seeded with 7 statuses / 8 categories / 6 payment methods, 58 historical
+  `0003_company_expectation`, seeded with 7 statuses / 8 categories / 6 payment methods, 58 historical
   attendance rows loaded via the loader (0 punches). **Owner account exists** (1 user created in
   the browser) — sign in at http://127.0.0.1:8000. Server was last restarted after migration 0002.
 - **Recent UI/API changes:**
