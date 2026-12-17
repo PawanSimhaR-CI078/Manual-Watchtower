@@ -1,0 +1,61 @@
+# --- Python ---
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# --- Environment / secrets ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# --- Local database & personal data (NEVER commit) ---
+backend/data/*.db
+backend/data/*.db-wal
+backend/data/*.db-shm
+backend/data/*.sqlite*
+backend/data/*.json
+backend/data/*.csv
+backend/data/*.xlsx
+backend/data/*.xls
+backend/data/backups/
+backend/data/*
+!backend/data/.gitkeep
+/data/
+backups/
+*.bak
+
+# --- Frontend ---
+frontend/node_modules/
+node_modules/
+frontend/dist/
+frontend/coverage/
+frontend/playwright-report/
+frontend/test-results/
+.vite/
+*.tsbuildinfo
+
+# --- Tooling / OS / IDE ---
+.pre-commit-cache/
+.tmp/
+tmp/
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json.example

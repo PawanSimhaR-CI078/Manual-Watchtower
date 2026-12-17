@@ -1,0 +1,98 @@
+# implementation_checklist.md — Milestone tracker
+
+Statuses: `NOT_STARTED` · `IN_PROGRESS` · `BLOCKED` · `COMPLETED` · `VERIFIED`
+A milestone is `COMPLETED` when work exists; `VERIFIED` only when the evidence line is filled with
+the command/result actually observed. Evidence details live in `documents/session_log.md`.
+
+Last updated: 2026-12-17
+
+## Phase 0 — Environment, GitHub, governance
+
+| ID | Milestone | Status | Evidence |
+|---|---|---|---|
+| 0.1 | Inspect Windows environment | VERIFIED | `session_log.md` 2026-12-17: Python 3.14.10, Git 2.56.1, Node v22.23.5, npm 10.9.9, GCM 3.1.0, PS 5.1 |
+| 0.2 | GitHub connection | VERIFIED | `git remote -v` → origin URL; `git ls-remote origin` → no refs (empty repo); helper `manager` (GCM 3.1.0) |
+| 0.3 | Python virtual environment | VERIFIED | `.venv\Scripts\python.exe --version` → 3.14.10; pip 26.3.1; import probe ok |
+| 0.4 | Project configuration | VERIFIED | `.gitignore`, `.env.example`, `pyproject.toml`, `.pre-commit-config.yaml`, `requirements-dev.txt`, `backend/requirements.txt` |
+| 0.5 | Superpowers & agents verification | VERIFIED | `SKILLS.md` — superpowers 7.0.2, 13 methodology skills present, subagents: explore/general |
+| 0.6 | Documentation foundation | VERIFIED | root: AGENTS.md, SKILLS.md, README.md; `documents/` 14 files + 3 dirs |
+| 0.7 | Git baseline commit pushed | IN_PROGRESS | see session log for hash after commit |
+
+## Phase 1 — Domain analysis and requirements
+
+| ID | Milestone | Status |
+|---|---|---|
+| 1.1 | Attendance domain defined | NOT_STARTED |
+| 1.2 | Working-hour calculations defined | NOT_STARTED |
+| 1.3 | Leave / holiday policies resolved | BLOCKED — needs owner answers (see `business_rules.md`) |
+| 1.4 | Expense domain defined | NOT_STARTED |
+| 1.5 | Budget & savings rules defined | NOT_STARTED |
+| 1.6 | Historical dataset defined + actual rows received | BLOCKED — rows not yet supplied |
+| 1.7 | Calendar & dashboard behaviour defined | NOT_STARTED |
+| 1.8 | Requirements documented with IDs | NOT_STARTED |
+| 1.9 | Unresolved rules reviewed with owner | NOT_STARTED |
+
+## Phase 2 — Database & architecture
+
+| ID | Milestone | Status |
+|---|---|---|
+| 2.1–2.10 | Schema, ERD, constraints, indexes, audit columns | NOT_STARTED |
+| 2.11 | SQLAlchemy models | NOT_STARTED |
+| 2.12 | Alembic initial migration | NOT_STARTED |
+| 2.13 | ACID transaction manager | NOT_STARTED |
+| 2.14 | Integrity/rollback/concurrency tests | NOT_STARTED |
+| 2.15 | One-time historical loader | NOT_STARTED (blocked on 1.6 rows) |
+
+## Phase 3 — UI/UX design system
+
+| ID | Milestone | Status |
+|---|---|---|
+| 3.1–3.12 | Design research, identity, tokens, navigation, page specs, components | NOT_STARTED |
+
+## Phase 4 — Backend
+
+| ID | Module | Status |
+|---|---|---|
+| 4.1 | Configuration & startup | NOT_STARTED |
+| 4.2 | Authentication | NOT_STARTED |
+| 4.3 | User settings | NOT_STARTED |
+| 4.4 | Attendance CRUD | NOT_STARTED |
+| 4.5 | Punch management | NOT_STARTED |
+| 4.6 | Duration engine | NOT_STARTED |
+| 4.7 | Leave planner | NOT_STARTED |
+| 4.8 | Expense CRUD | NOT_STARTED |
+| 4.9 | Categories & payment methods | NOT_STARTED |
+| 4.10 | Monthly budgets | NOT_STARTED |
+| 4.11 | Historical loader API | NOT_STARTED |
+| 4.12 | Excel export (OPTIONAL, post-release) | DEFERRED |
+| 4.13 | Calendar aggregation | NOT_STARTED |
+| 4.14 | Analytics | NOT_STARTED |
+| 4.15 | Database inspector | NOT_STARTED |
+| 4.16 | Backup & restore | NOT_STARTED |
+| 4.17 | API integration & error format | NOT_STARTED |
+
+## Phase 5 — Frontend
+
+| ID | Module | Status |
+|---|---|---|
+| 5.1–5.21 | Bootstrap → responsive/a11y pass (see `plan.md`) | NOT_STARTED |
+
+## Phase 6 — Integration & advanced intelligence
+
+| ID | Feature | Status |
+|---|---|---|
+| 6.1–6.10 | Unified calendar, correlations, projections, search, reports | NOT_STARTED |
+
+## Phase 7 — Testing, security, UAT, release
+
+| ID | Verification | Status |
+|---|---|---|
+| 7.1–7.15 | Unit/integration/E2E/security/recovery/performance/UAT/release | NOT_STARTED |
+
+## Deferred beyond initial release
+
+| Item | Status | Note |
+|---|---|---|
+| Excel multi-sheet import | DEFERRED | optional enhancement; not a release blocker |
+| Excel export | DEFERRED | optional enhancement; not a release blocker |
+| Auto-scheduled backups | DEFERRED | manual backup is in scope (4.16) |
