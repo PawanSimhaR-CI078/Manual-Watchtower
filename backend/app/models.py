@@ -37,7 +37,10 @@ class User(AuditMixin, Base):
     __tablename__ = "users"
     __table_args__ = (
         CheckConstraint("length(username) BETWEEN 3 AND 32", name="ck_users_username_len"),
-        CheckConstraint("target_daily_seconds IN (32400,34200,36000)", name="ck_users_target"),
+        CheckConstraint(
+            "target_daily_seconds BETWEEN 25200 AND 43200 AND target_daily_seconds % 900 = 0",
+            name="ck_users_target",
+        ),
         CheckConstraint(
             "calculation_basis IN ('COMBINED_FLOOR','TOTAL_SPAN')", name="ck_users_basis"
         ),

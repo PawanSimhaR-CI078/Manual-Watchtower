@@ -196,8 +196,29 @@ def test_alembic_upgrade_creates_schema_and_seeds(
             assert len(session.scalars(select(PaymentMethod)).all()) == 6
             assert (
                 session.execute(text("select version_num from alembic_version")).scalar_one()
-                == "0001_initial"
+                == "0002_flexible_target"
             )
+            # Widened target constraint accepts 9h 15m and rejects 13h.
+            session.add(
+                User(
+                    username="tester",
+                    password_hash="x",
+                    display_name="T",
+                    target_daily_seconds=33300,
+                )
+            )
+            session.commit()
+            session.add(
+                User(
+                    username="tester2",
+                    password_hash="x",
+                    display_name="T2",
+                    target_daily_seconds=46800,
+                )
+            )
+            with pytest.raises(IntegrityError):
+                session.commit()
+            session.rollback()
     finally:
         engine.dispose()
         get_settings.cache_clear()

@@ -24,7 +24,8 @@ DEFAULT_POLICY: dict[str, Any] = {
     "holiday_dates": [],
 }
 
-VALID_TARGETS = (32400, 34200, 36000)
+# 7h 00m … 12h 00m in 15-minute steps (flexible daily target).
+VALID_TARGETS = tuple(range(25200, 43201, 900))
 VALID_BASES = ("COMBINED_FLOOR", "TOTAL_SPAN")
 
 

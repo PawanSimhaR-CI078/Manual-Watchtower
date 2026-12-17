@@ -5,13 +5,8 @@ import { api } from "../api";
 import { Badge, Card, ErrorBox, PageHeader, Spinner, Stat } from "../components/ui";
 import { fmtDuration, todayIso } from "../lib/format";
 
-const EXIT_TARGETS = [
-  { seconds: 32400, label: "9:00 (9h)" },
-  { seconds: 33300, label: "9:15 (9h 15m)" },
-  { seconds: 34200, label: "9:30 (9h 30m)" },
-  { seconds: 35100, label: "9:45 (9h 45m)" },
-  { seconds: 36000, label: "10:00 (10h)" },
-];
+const TARGET_HOURS = [7, 8, 9, 10, 11, 12];
+const TARGET_MINUTES = [0, 15, 30, 45];
 
 const STATUS_COLORS: Record<string, string> = {
   ATTENDANCE: "#22c55e",
@@ -133,12 +128,15 @@ export function DashboardPage() {
             </select>
           </div>
           <div>
-            <label className="label">Daily target</label>
-            <select className="input !w-auto" value={target} onChange={(e) => setTarget(Number(e.target.value))}>
-              <option value={32400}>9h 00m</option>
-              <option value={34200}>9h 30m</option>
-              <option value={36000}>10h 00m</option>
-            </select>
+            <label className="label">Daily target (hours · minutes)</label>
+            <div className="flex gap-2">
+              <select className="input !w-auto" aria-label="Target hours" value={Math.floor(target / 3600)} onChange={(e) => setTarget(Number(e.target.value) * 3600 + (target % 3600))}>
+                {TARGET_HOURS.map((h) => <option key={h} value={h}>{h} h</option>)}
+              </select>
+              <select className="input !w-auto" aria-label="Target minutes" value={Math.floor((target % 3600) / 60)} onChange={(e) => setTarget(Math.floor(target / 3600) * 3600 + Number(e.target.value) * 60)}>
+                {TARGET_MINUTES.map((m) => <option key={m} value={m}>{String(m).padStart(2, "0")} m</option>)}
+              </select>
+            </div>
           </div>
           <div className="pb-1.5 text-xs text-slate-500">
             {summary ? `${summary.from} → ${summary.to}` : ""} · target {fmtDuration(target)}
@@ -269,13 +267,15 @@ export function DashboardPage() {
                   <input className="input" value={exitForm.check_in} onChange={(e) => setExitForm({ ...exitForm, check_in: e.target.value })} placeholder="09:00:00" />
                 </div>
                 <div>
-                  <label className="label">Target</label>
-                  <select className="input" value={exitForm.target_seconds} onChange={(e) => setExitForm({ ...exitForm, target_seconds: Number(e.target.value) })}>
-                    {!EXIT_TARGETS.some((t) => t.seconds === exitForm.target_seconds) && (
-                      <option value={exitForm.target_seconds}>{fmtDuration(exitForm.target_seconds)}</option>
-                    )}
-                    {EXIT_TARGETS.map((t) => <option key={t.seconds} value={t.seconds}>{t.label}</option>)}
-                  </select>
+                  <label className="label">Target (hours · minutes)</label>
+                  <div className="flex gap-2">
+                    <select className="input" aria-label="Exit target hours" value={Math.floor(exitForm.target_seconds / 3600)} onChange={(e) => setExitForm({ ...exitForm, target_seconds: Number(e.target.value) * 3600 + (exitForm.target_seconds % 3600) })}>
+                      {TARGET_HOURS.map((h) => <option key={h} value={h}>{h} h</option>)}
+                    </select>
+                    <select className="input" aria-label="Exit target minutes" value={Math.floor((exitForm.target_seconds % 3600) / 60)} onChange={(e) => setExitForm({ ...exitForm, target_seconds: Math.floor(exitForm.target_seconds / 3600) * 3600 + Number(e.target.value) * 60 })}>
+                      {TARGET_MINUTES.map((m) => <option key={m} value={m}>{String(m).padStart(2, "0")} m</option>)}
+                    </select>
+                  </div>
                 </div>
                 <div>
                   <label className="label">Break (minutes)</label>

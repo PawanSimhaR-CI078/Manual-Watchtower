@@ -105,10 +105,15 @@ export function SettingsPage() {
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label className="label">Daily target</label>
-                <select className="input" value={form.target_daily_seconds} onChange={(e) => setForm({ ...form, target_daily_seconds: Number(e.target.value) })}>
-                  {[32400, 34200, 36000].map((t) => <option key={t} value={t}>{fmtDuration(t)} ({t / 3600} h)</option>)}
-                </select>
+                <label className="label">Daily target (hours · minutes)</label>
+                <div className="flex gap-2">
+                  <select className="input" aria-label="Target hours" value={Math.floor((form.target_daily_seconds || 34200) / 3600)} onChange={(e) => setForm({ ...form, target_daily_seconds: Number(e.target.value) * 3600 + ((form.target_daily_seconds || 34200) % 3600) })}>
+                    {[7, 8, 9, 10, 11, 12].map((h) => <option key={h} value={h}>{h} h</option>)}
+                  </select>
+                  <select className="input" aria-label="Target minutes" value={Math.floor(((form.target_daily_seconds || 34200) % 3600) / 60)} onChange={(e) => setForm({ ...form, target_daily_seconds: Math.floor((form.target_daily_seconds || 34200) / 3600) * 3600 + Number(e.target.value) * 60 })}>
+                    {[0, 15, 30, 45].map((m) => <option key={m} value={m}>{String(m).padStart(2, "0")} m</option>)}
+                  </select>
+                </div>
               </div>
               <div>
                 <label className="label">Calculation basis</label>

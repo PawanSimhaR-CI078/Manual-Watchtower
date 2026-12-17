@@ -45,7 +45,7 @@ def _validate(basis: str, target: int) -> None:
     if basis not in VALID_BASES:
         raise HTTPException(422, detail="basis must be COMBINED_FLOOR or TOTAL_SPAN")
     if target not in VALID_TARGETS:
-        raise HTTPException(422, detail="target must be 32400, 34200 or 36000")
+        raise HTTPException(422, detail="target must be between 7h and 12h in 15-minute steps")
 
 
 @router.get("/summary")

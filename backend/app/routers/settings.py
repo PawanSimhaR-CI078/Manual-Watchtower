@@ -58,7 +58,9 @@ def patch_settings(
         user.display_name = name
     if body.target_daily_seconds is not None:
         if body.target_daily_seconds not in VALID_TARGETS:
-            raise HTTPException(422, detail="target_daily_seconds must be 32400, 34200 or 36000")
+            raise HTTPException(
+                422, detail="target_daily_seconds must be between 7h and 12h in 15-minute steps"
+            )
         user.target_daily_seconds = body.target_daily_seconds
     if body.calculation_basis is not None:
         if body.calculation_basis not in VALID_BASES:

@@ -156,6 +156,19 @@ def test_settings_update_and_policy_confirmation(client: TestClient) -> None:
     assert "credit_paid_leave" in s["leave_policy"]
     r = client.patch(f"{API}/settings", headers=h, json={"target_daily_seconds": 12345})
     assert r.status_code == 422
+    r = client.patch(f"{API}/settings", headers=h, json={"target_daily_seconds": 33300})  # 9h 15m
+    assert r.status_code == 200 and r.json()["target_daily_seconds"] == 33300
+    for ok_target in (25200, 43200):  # 7h and 12h edges accepted
+        assert (
+            client.patch(
+                f"{API}/settings", headers=h, json={"target_daily_seconds": ok_target}
+            ).status_code
+            == 200
+        )
+    assert (
+        client.patch(f"{API}/settings", headers=h, json={"target_daily_seconds": 46800}).status_code
+        == 422
+    )
     r = client.patch(
         f"{API}/settings",
         headers=h,
@@ -343,6 +356,25 @@ def test_intelligence_summary_and_provisional_marker(client: TestClient) -> None
     assert s2["counted_days"] == 5
     assert s2["total_seconds"] == 68400 + 34200
     assert s2["policy_status"] == "confirmed"
+    # flexible targets: 8h 45m and 11h 15m accepted, 13h rejected
+    assert (
+        client.get(
+            f"{API}/intelligence/summary?period=month&anchor=2026-12-10&basis=COMBINED_FLOOR&target=31500"
+        ).status_code
+        == 200
+    )
+    assert (
+        client.get(
+            f"{API}/intelligence/summary?period=month&anchor=2026-12-10&basis=COMBINED_FLOOR&target=40500"
+        ).status_code
+        == 200
+    )
+    assert (
+        client.get(
+            f"{API}/intelligence/summary?period=month&anchor=2026-12-10&basis=COMBINED_FLOOR&target=46800"
+        ).status_code
+        == 422
+    )
     # invalid params
     assert client.get(f"{API}/intelligence/summary?basis=NOPE").status_code == 422
     assert client.get(f"{API}/intelligence/summary?target=99").status_code == 422
