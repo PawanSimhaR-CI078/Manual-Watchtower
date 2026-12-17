@@ -1,17 +1,41 @@
 # context.md — Living project state
 
 > Read this first in every session. Update it after every milestone.
-> Last updated: 2026-12-17 (Phase 1.1 / 1.6 + historical loader)
+> Last updated: 2026-12-17 (Phases 2–5 built: database, API, frontend; app running)
 
 ## Current position
 
-- **Phase:** 1 — Domain analysis and requirements. 1.1, 1.2, 1.4, 1.5, 1.6, 1.7, 1.8 done.
-  **Blocked:** 1.3 & 1.9 (owner answers to ADR 0003). Phase 2 **not started** (awaits Phase 1 review).
-- **Latest commit on `main`:** `b2c2bf5` (Phase 0 verified) + Phase 1 commits pushed after this update.
-- **Next milestone:** owner answers to OPEN-1..10 (`documents/decisions/0003-open-leave-and-average-policies.md`),
-  then Phase 1 review → Phase 2.
-- **Application code so far:** only `backend/app/etl/historical_seed.py` (one-time historical
-  loader) with 32 tests. No web API, no DB schema/migration yet.
+- **Phase:** 1 domain/requirements done except owner-gated 1.3/1.9 (OPEN-1..10 remain provisional).
+  **Phases 2–5 built and running** at `http://127.0.0.1:8000` (FastAPI + built React SPA).
+- **Latest commit on `main`:** `993f446` (backend API) + frontend commit after this update.
+- **Application state:** real DB `backend/data/manual_watchtower.db` migrated (`0001_initial`), seeded
+  with 7 statuses / 8 categories / 6 payment methods, 58 historical attendance rows loaded via the
+  loader (0 punches, 0 users). First browser visit creates the owner account.
+- **Next milestone:** owner review + answers to OPEN-1..10 in Settings (policy is provisional until
+  confirmed); optional Phase 6/7 hardening (E2E/browser automation, more service-level tests).
+
+### Phases 2–5 delivery (2026-12-17)
+
+| Area | State |
+|---|---|
+| Database | `backend/app/models.py` (10 tables), `backend/app/database.py` (WAL, FK, synchronous=FULL, busy_timeout, BEGIN IMMEDIATE), `backend/app/seeds.py`, Alembic `0001_initial` (auto-run on startup) |
+| Backend API | `backend/app/main.py` + `backend/app/routers/*`: auth/setup, settings+policy, attendance CRUD+punches, intelligence (summary, series, leave simulation, exit time), expenses/categories/payment methods/budgets/analytics, calendar, imports (preview/commit/history), inspector (read-only), maintenance (backup/verify/restore/info) |
+| Services | `backend/app/services/intelligence.py` (integer seconds; provisional policy object), `backend/app/policy.py`, `backend/app/utils.py` |
+| Frontend | `frontend/` React 19 + TS + Vite + Tailwind v4 + recharts; pages: Auth, Dashboard, Attendance, Calendar, Expenses, Budgets, Analytics, Import, Inspector, Maintenance, Settings; built to `frontend/dist` and served by FastAPI |
+| Tests | `pytest` → **56 passed** (`test_historical_seed.py` 32, `test_database.py` 8, `test_api.py` 16); ruff/format/mypy clean; `npm.cmd run typecheck` and `npm.cmd run build` clean (report: `test_reports/phase2-5-build.md`) |
+| Runtime smoke | temp DB uvicorn on :8011 → health ok, SPA served, setup, real seed preview/commit 58 rows, summary, calendar, backup ok; real DB on :8000 health ok and SPA served |
+
+### How to run
+
+```powershell
+# from repo root; frontend already built into frontend/dist
+$env:PYTHONPATH="backend"
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+# open http://127.0.0.1:8000  (first visit: create owner account)
+```
+
+Frontend dev mode: `cd frontend; npm.cmd run dev` (http://127.0.0.1:5173, proxies /api to :8000).
+Rebuild after UI changes: `cd frontend; npm.cmd run build`.
 
 ### Phase 1 progress (2026-12-17)
 

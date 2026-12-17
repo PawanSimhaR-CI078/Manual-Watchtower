@@ -128,3 +128,22 @@ Newest entries last. Never fabricate results; record only what was actually obse
 - Loader not yet run against the real app DB (no schema/migration — Phase 2, milestone 2.15).
 - OPEN-1..10 unanswered → 1.3 / 1.9 open; policy-dependent calculations configurable/pending.
 - Phase 2 not started, per instruction to await Phase 1 review.
+
+---
+
+## 2026-12-17 — Phases 2–5 built: database, API, frontend, app running
+
+**Commits:** `a7c9f38` (database), `993f446` (API), plus frontend + docs commit.
+
+- Database: SQLAlchemy models (10 tables), pragma engine, Alembic `0001_initial` with seeds.
+- API: auth/setup, settings+policy, attendance+punches, intelligence, expenses/budgets/analytics,
+  calendar, imports, inspector, maintenance. Uniform error envelope, CSRF, rate limiting.
+- Frontend: React 19 + TS + Vite + Tailwind v4 + recharts; 10 pages + auth; built to `frontend/dist`,
+  served by FastAPI at http://127.0.0.1:8000.
+- Real DB prepared: migrated, seeded, 58 historical rows loaded via loader (0 users, 0 punches).
+- Tests: `pytest` 56 passed; ruff/format/mypy clean; `npm.cmd run typecheck` and `run build` clean.
+- Runtime smoke on temp DB OK (health, SPA, setup, real-seed preview/commit, summary, calendar, backup).
+- Live server started on 127.0.0.1:8000; health ok, SPA served, setup_required=true.
+- Evidence: `documents/test_reports/phase2-5-build.md`.
+- Known limits: no browser E2E; OPEN-1..10 provisional until owner confirms in Settings; Excel
+  import/export deferred; Phase 6/7 extras partial.

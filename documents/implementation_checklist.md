@@ -40,52 +40,52 @@ seed dry-run 58 insert / 0 errors. Wiring it to the real application DB stays in
 
 | ID | Milestone | Status |
 |---|---|---|
-| 2.1–2.10 | Schema, ERD, constraints, indexes, audit columns | NOT_STARTED |
-| 2.11 | SQLAlchemy models | NOT_STARTED |
-| 2.12 | Alembic initial migration | NOT_STARTED |
-| 2.13 | ACID transaction manager | NOT_STARTED |
-| 2.14 | Integrity/rollback/concurrency tests | NOT_STARTED |
-| 2.15 | One-time historical loader → real DB | IN_PROGRESS — loader module + tests done (Phase 1 early delivery); DB wiring awaits schema |
+| 2.1–2.10 | Schema, ERD, constraints, indexes, audit columns | VERIFIED — `backend/app/models.py` (10 tables, CHECK/UNIQUE/FK/indexes, audit columns), `test_database.py` |
+| 2.11 | SQLAlchemy models | VERIFIED — `backend/app/models.py` |
+| 2.12 | Alembic initial migration | VERIFIED — `backend/migrations/versions/0001_initial_schema.py`, seeds 7 statuses / 8 categories / 6 payment methods; auto-upgrade on startup |
+| 2.13 | ACID transaction manager | VERIFIED — `backend/app/database.py`: WAL, FK ON, synchronous=FULL, busy_timeout, BEGIN IMMEDIATE on every transaction |
+| 2.14 | Integrity/rollback/concurrency tests | VERIFIED — `backend/tests/test_database.py` (8 passed): pragmas, FK, CHECK, UNIQUE, rollback, updated_at, migration+seeds |
+| 2.15 | One-time historical loader → real DB | VERIFIED — CLI `apply` wired to real DB: 58 inserted, 0 updated, 0 errors; API `/imports/historical/preview|commit`; no punches created; manual rows never overwritten |
 
 ## Phase 3 — UI/UX design system
 
 | ID | Milestone | Status |
 |---|---|---|
-| 3.1–3.12 | Design research, identity, tokens, navigation, page specs, components | NOT_STARTED |
+| 3.1–3.12 | Design research, identity, tokens, navigation, page specs, components | COMPLETED (implementation) — custom Tailwind v4 design tokens/classes, sidebar navigation, modal/badge/stat components, light/dark/system theme; formal design research docs not produced |
 
 ## Phase 4 — Backend
 
 | ID | Module | Status |
 |---|---|---|
-| 4.1 | Configuration & startup | NOT_STARTED |
-| 4.2 | Authentication | NOT_STARTED |
-| 4.3 | User settings | NOT_STARTED |
-| 4.4 | Attendance CRUD | NOT_STARTED |
-| 4.5 | Punch management | NOT_STARTED |
-| 4.6 | Duration engine | NOT_STARTED |
-| 4.7 | Leave planner | NOT_STARTED |
-| 4.8 | Expense CRUD | NOT_STARTED |
-| 4.9 | Categories & payment methods | NOT_STARTED |
-| 4.10 | Monthly budgets | NOT_STARTED |
-| 4.11 | Historical loader API | NOT_STARTED |
+| 4.1 | Configuration & startup | VERIFIED — `app/config.py`, `app/main.py` lifespan migrations; `/api/v1/health` |
+| 4.2 | Authentication | VERIFIED — `app/routers/auth.py`, `app/security.py`: setup-once, bcrypt/pwdlib hash, HttpOnly cookie JWT, CSRF header, logout revocation, rate limiting, change-password invalidation |
+| 4.3 | User settings | VERIFIED — `app/routers/settings.py`: target 9/9.5/10h, basis, currency, theme, policy object with provisional/confirmed status |
+| 4.4 | Attendance CRUD | VERIFIED — `app/routers/attendance.py`: list/filter/paginate/create/get/patch/delete(confirm), flags computed not rewritten |
+| 4.5 | Punch management | VERIFIED — punches list/add/delete, CHECK requires time or is_missing_punch |
+| 4.6 | Duration engine | VERIFIED — `app/utils.py` + `app/services/intelligence.py`: integer seconds, parse/format, quality flags, exit-time crossing midnight |
+| 4.7 | Leave planner | COMPLETED — `/intelligence/leave-simulation`; rules driven by configurable policy (OPEN-1..10 provisional until confirmed) |
+| 4.8 | Expense CRUD | VERIFIED — `app/routers/expenses.py`: CRUD, filters, search, confirm-delete, integer minor units |
+| 4.9 | Categories & payment methods | VERIFIED — CRUD with in-use protection, 8 seeded categories, 6 seeded payment methods |
+| 4.10 | Monthly budgets | VERIFIED — upsert per category/month, spent/remaining/over-budget/projected month-end |
+| 4.11 | Historical loader API | VERIFIED — `app/routers/imports.py`: upload preview (hash, rows, flags, errors), commit with conflict policy, history; transactional |
 | 4.12 | Excel export (OPTIONAL, post-release) | DEFERRED |
-| 4.13 | Calendar aggregation | NOT_STARTED |
-| 4.14 | Analytics | NOT_STARTED |
-| 4.15 | Database inspector | NOT_STARTED |
-| 4.16 | Backup & restore | NOT_STARTED |
-| 4.17 | API integration & error format | NOT_STARTED |
+| 4.13 | Calendar aggregation | VERIFIED — `app/routers/calendar.py`: per-day attendance + expense totals |
+| 4.14 | Analytics | VERIFIED — `/expenses/analytics`: category, type, payment method, day, month, office/non-office split, savings separated |
+| 4.15 | Database inspector | VERIFIED — `app/routers/inspector.py`: read-only allow-listed tables, no raw SQL, filter operators allow-listed, sensitive columns hidden |
+| 4.16 | Backup & restore | VERIFIED — `app/routers/maintenance.py`: SQLite Online Backup API, integrity_check, sha256, verify, restore with typed confirm + automatic safety backup |
+| 4.17 | API integration & error format | VERIFIED — `/api/v1` prefix, uniform `{error:{code,message,details,request_id}}`, CSRF on all mutations, integration tests |
 
 ## Phase 5 — Frontend
 
 | ID | Module | Status |
 |---|---|---|
-| 5.1–5.21 | Bootstrap → responsive/a11y pass (see `plan.md`) | NOT_STARTED |
+| 5.1–5.21 | Bootstrap → responsive/a11y pass (see `plan.md`) | COMPLETED — React 19 + TS + Vite + Tailwind v4 app (`frontend/`), 10 pages: Dashboard, Attendance, Calendar, Expenses, Budgets, Analytics, Import, Inspector, Maintenance, Settings/Auth; `npm.cmd run typecheck` and `npm.cmd run build` clean; served by FastAPI at `http://127.0.0.1:8000` |
 
 ## Phase 6 — Integration & advanced intelligence
 
 | ID | Feature | Status |
 |---|---|---|
-| 6.1–6.10 | Unified calendar, correlations, projections, search, reports | NOT_STARTED |
+| 6.1–6.10 | Unified calendar, correlations, projections, search, reports | IN_PROGRESS — unified calendar, projection/leave simulation, expense search, office/non-office split delivered; correlation/report extras not built |
 
 ## Phase 7 — Testing, security, UAT, release
 
