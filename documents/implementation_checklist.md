@@ -16,7 +16,7 @@ Last updated: 2026-12-17
 | 0.4 | Project configuration | VERIFIED | `.gitignore`, `.env.example`, `pyproject.toml`, `.pre-commit-config.yaml`, `requirements-dev.txt`, `backend/requirements.txt` |
 | 0.5 | Superpowers & agents verification | VERIFIED | `SKILLS.md` — superpowers 7.0.2, 13 methodology skills present, subagents: explore/general |
 | 0.6 | Documentation foundation | VERIFIED | root: AGENTS.md, SKILLS.md, README.md; `documents/` 14 files + 3 dirs |
-| 0.7 | Git baseline commit pushed | IN_PROGRESS | see session log for hash after commit |
+| 0.7 | Git baseline commit pushed | VERIFIED | commit `5f54aa1`; `git ls-remote origin` → `5f54aa10d690c29d37e8d7e2b094717afa74a284 refs/heads/main`; tree clean |
 
 ## Phase 1 — Domain analysis and requirements
 

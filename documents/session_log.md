@@ -68,7 +68,14 @@ Newest entries last. Never fabricate results; record only what was actually obse
 
 ### Git
 
-- Commit / push result: recorded below after running the commands (see "Phase 0 commit" line).
+- `pre-commit install` → `pre-commit installed at .git\hooks\pre-commit`.
+- First commit run: pre-commit hooks downloaded (slow network), `end-of-file-fixer` fixed
+  `requirements.lock.txt` and blocked the commit (exit 1) — expected hook behaviour.
+- Re-staged and committed: `5f54aa1` `chore(bootstrap): environment, github connection, governance and documentation` (29 files).
+- `git push -u origin main` → `* [new branch] main -> main`, tracking `origin/main` set (GCM auth succeeded).
+- Verified: `git ls-remote origin` → `5f54aa10d690c29d37e8d7e2b094717afa74a284 refs/heads/main`.
+- `git status -sb` → `## main...origin/main` clean.
+- `git check-ignore` confirmed `.venv`, `.env`, `.env.local`, `backend/data/*.db*`, `backend/data/backups/*`, `backend/data/historical.json`, `frontend/node_modules/*` are all ignored.
 
 ### Remaining work
 

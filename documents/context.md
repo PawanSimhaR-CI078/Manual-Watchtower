@@ -5,9 +5,21 @@
 
 ## Current position
 
-- **Phase:** 0 — Environment, GitHub, governance → **complete after bootstrap push**
+- **Phase:** 0 — Environment, GitHub, governance → **VERIFIED / complete**
+- **Latest commit on `main`:** `5f54aa1` (pushed to `origin/main`, verified via `git ls-remote`)
 - **Next milestone:** Phase 1.1 — define attendance domain; then Phase 1.3 / 1.6 (owner input needed)
 - **Application code:** none yet (intentional — Phase 0 must not implement features)
+
+### Phase 0 completion summary (2026-12-17)
+
+| Item | State |
+|---|---|
+| Workspace + `.venv` (Python 3.14.10, pip 26.3.1, 63 locked packages) | done & verified |
+| Git repo on `main`, `origin` connected, GCM auth working | done & verified |
+| Governance: `.gitignore`, `.env.example`, `pyproject.toml`, `.pre-commit-config.yaml` (hooks installed), `requirements-dev.txt`, `backend/requirements.txt`, `requirements.lock.txt` | done |
+| Docs: `AGENTS.md`, `SKILLS.md`, `README.md` + 14 `documents/*.md` + 2 ADRs + `implementation/phase-0.md` | done |
+| Tests | none yet (no application code). Checks run: import+Argon2 probe, `ruff check backend` → All checks passed, pre-commit hooks passed on commit |
+| Blockers for Phase 1 | (1) attendance rows not supplied; (2) OPEN-1..10 policy answers |
 
 ## Environment (verified 2026-12-17)
 
