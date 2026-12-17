@@ -153,3 +153,10 @@ Newest entries last. Never fabricate results; record only what was actually obse
 - UI: Dashboard "Daily target" and exit-time calculator target now use two dropdowns (hours 7–12, minutes 00/15/30/45); Settings daily target uses the same pair.
 - Backend: `VALID_TARGETS` = 25200..43200 step 900; migration `0002_flexible_target` widens `ck_users_target`; applied to real DB, server restarted.
 - Tests: 56 passed (added 9h15m/7h/12h accepted, 13h rejected in settings + intelligence); ruff/format/mypy clean; typecheck/build clean.
+
+## 2026-12-17 — Owner working pattern recorded; README + context refreshed
+
+- Owner context saved in `documents/owner_working_pattern.md`: company expects 9h/day in a 9:00–18:00 window, 5-day week; owner often averages 10h (sometimes 11 or 9h30) and balances unevenly (e.g. 8h days then 10–12h make-up days). Informational, not hardcoded as a rule.
+- `README.md` rewritten to reflect the current built app (features, stack, layout, setup/run, loader CLI, config, data notes, docs).
+- `documents/context.md` updated: current commit, DB at `0002_flexible_target`, owner account exists, flexible target changes, owner working-pattern doc.
+- No code changed; live server still healthy at http://127.0.0.1:8000 (setup_required=false → owner account exists).

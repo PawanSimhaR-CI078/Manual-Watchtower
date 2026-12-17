@@ -1,16 +1,26 @@
 # context.md — Living project state
 
 > Read this first in every session. Update it after every milestone.
-> Last updated: 2026-12-17 (Phases 2–5 built: database, API, frontend; app running)
+> Last updated: 2026-12-17 (flexible target dropdowns; README + owner working pattern recorded)
 
 ## Current position
 
 - **Phase:** 1 domain/requirements done except owner-gated 1.3/1.9 (OPEN-1..10 remain provisional).
   **Phases 2–5 built and running** at `http://127.0.0.1:8000` (FastAPI + built React SPA).
-- **Latest commit on `main`:** `993f446` (backend API) + frontend commit after this update.
-- **Application state:** real DB `backend/data/manual_watchtower.db` migrated (`0001_initial`), seeded
-  with 7 statuses / 8 categories / 6 payment methods, 58 historical attendance rows loaded via the
-  loader (0 punches, 0 users). First browser visit creates the owner account.
+- **Latest commit on `main`:** `d7f55e1` (flexible daily target 7h–12h in 15-minute steps) + docs
+  commit after this update.
+- **Application state:** real DB `backend/data/manual_watchtower.db` migrated to
+  `0002_flexible_target`, seeded with 7 statuses / 8 categories / 6 payment methods, 58 historical
+  attendance rows loaded via the loader (0 punches). **Owner account exists** (1 user created in
+  the browser) — sign in at http://127.0.0.1:8000. Server was last restarted after migration 0002.
+- **Recent UI/API changes:**
+  - Daily target is selected via two dropdowns — hours **7–12**, minutes **00/15/30/45** — on
+    Dashboard, Exit-time calculator and Settings. Backend accepts targets `25200..43200` seconds
+    in 900-second steps (`policy.VALID_TARGETS`), DB `ck_users_target` widened by migration
+    `0002_flexible_target`.
+  - Owner working pattern saved in `documents/owner_working_pattern.md`: company expects 9h/day
+    within a 9:00–18:00 window, 5-day week; owner often averages 10h (sometimes 11 or 9h30) and
+    balances days unevenly (e.g. 8h days followed by 10–12h make-up days). Do not hardcode 9h.
 - **Next milestone:** owner review + answers to OPEN-1..10 in Settings (policy is provisional until
   confirmed); optional Phase 6/7 hardening (E2E/browser automation, more service-level tests).
 
@@ -22,7 +32,8 @@
 | Backend API | `backend/app/main.py` + `backend/app/routers/*`: auth/setup, settings+policy, attendance CRUD+punches, intelligence (summary, series, leave simulation, exit time), expenses/categories/payment methods/budgets/analytics, calendar, imports (preview/commit/history), inspector (read-only), maintenance (backup/verify/restore/info) |
 | Services | `backend/app/services/intelligence.py` (integer seconds; provisional policy object), `backend/app/policy.py`, `backend/app/utils.py` |
 | Frontend | `frontend/` React 19 + TS + Vite + Tailwind v4 + recharts; pages: Auth, Dashboard, Attendance, Calendar, Expenses, Budgets, Analytics, Import, Inspector, Maintenance, Settings; built to `frontend/dist` and served by FastAPI |
-| Tests | `pytest` → **56 passed** (`test_historical_seed.py` 32, `test_database.py` 8, `test_api.py` 16); ruff/format/mypy clean; `npm.cmd run typecheck` and `npm.cmd run build` clean (report: `test_reports/phase2-5-build.md`) |
+| Tests | `pytest` → **56 passed** (`test_historical_seed.py` 32, `test_database.py` 8, `test_api.py` 16; includes flexible target 7h/9h15m/12h accepted and 13h rejected); ruff/format/mypy clean; `npm.cmd run typecheck` and `npm.cmd run build` clean (report: `test_reports/phase2-5-build.md`) |
+| Migrations | `0001_initial` (schema + seeds), `0002_flexible_target` (widen `ck_users_target` to 25200–43200 step 900) — both applied to real DB |
 | Runtime smoke | temp DB uvicorn on :8011 → health ok, SPA served, setup, real seed preview/commit 58 rows, summary, calendar, backup ok; real DB on :8000 health ok and SPA served |
 
 ### How to run
