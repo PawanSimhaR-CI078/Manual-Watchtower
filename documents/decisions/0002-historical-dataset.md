@@ -1,7 +1,7 @@
 # ADR 0002 — Historical attendance dataset (Oct 20 – Dec 16, 2026)
 
 - **Date:** 2026-12-17
-- **Status:** Accepted (owner direction); **source rows pending**
+- **Status:** Accepted; dataset **received and validated 2026-12-17**
 
 ## Context
 
@@ -25,8 +25,15 @@ and to keep personal data out of GitHub.
   overwritten by the loader.
 - Loader source files, the DB and backups stay out of Git (`backend/data/` ignored except `.gitkeep`).
 
-## Open item
+## Resolution (2026-12-17)
 
-The actual rows have not yet been supplied in the conversation. Until they arrive, the loader can
-only be tested against synthetic fixtures. The owner should provide the local path to the source
-file (or paste the rows) when starting milestone 2.15 / 1.6.
+- Source file placed at `backend/data/attendance_seed_2026.json` (gitignored via `backend/data/*`).
+- 58 records, 2026-10-20 → 2026-12-16, validated with **0 problems** (SHA-256
+  `c1dad1de626f8943a5dbbb90a462c32ea465ba2025d39060d0bb434ea599fd0e`).
+- Status counts: Attendance 37 · Weekly off 15 · Paid leave 3 · Holiday + weekly off 1 ·
+  Attendance – missing punch 1 · Not logged 1. NULLs are real NULLs (`—`), zero counts = 0.
+- Loader implemented: `backend/app/etl/historical_seed.py` (`preview` / `apply`, CLI
+  `python -m app.etl.historical_seed preview|apply --file ... --db ...`), 32 tests in
+  `backend/tests/test_historical_seed.py`. It is never invoked at app startup.
+- Real-DB apply is wired in milestone 2.15 once the schema/migration exists; see
+  `documents/test_reports/phase1-historical-loader.md`.

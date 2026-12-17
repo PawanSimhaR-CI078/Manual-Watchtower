@@ -20,17 +20,21 @@ Last updated: 2026-12-17
 
 ## Phase 1 — Domain analysis and requirements
 
-| ID | Milestone | Status |
-|---|---|---|
-| 1.1 | Attendance domain defined | NOT_STARTED |
-| 1.2 | Working-hour calculations defined | NOT_STARTED |
-| 1.3 | Leave / holiday policies resolved | BLOCKED — needs owner answers (see `business_rules.md`) |
-| 1.4 | Expense domain defined | NOT_STARTED |
-| 1.5 | Budget & savings rules defined | NOT_STARTED |
-| 1.6 | Historical dataset defined + actual rows received | BLOCKED — rows not yet supplied |
-| 1.7 | Calendar & dashboard behaviour defined | NOT_STARTED |
-| 1.8 | Requirements documented with IDs | NOT_STARTED |
-| 1.9 | Unresolved rules reviewed with owner | NOT_STARTED |
+| ID | Milestone | Status | Evidence |
+|---|---|---|---|
+| 1.1 | Attendance domain defined | VERIFIED | `domain_model.md` (entities, definitions, dataset profile); 58-record validation 0 problems |
+| 1.2 | Working-hour calculations defined | COMPLETED | `business_rules.md` §1–2, §3 formulas; surplus definition dependent on OPEN-5 |
+| 1.3 | Leave / holiday policies resolved | BLOCKED | `decisions/0003-open-leave-and-average-policies.md` — OPEN-1..10 await owner |
+| 1.4 | Expense domain defined | COMPLETED | `domain_model.md` §Expense*, `business_rules.md` §4; seeds in `schema.md` |
+| 1.5 | Budget & savings rules defined | COMPLETED | `business_rules.md` §4 (BR-E-01..08; OPEN projection default noted) |
+| 1.6 | Historical dataset received + validated | VERIFIED | `backend/data/attendance_seed_2026.json` (gitignored), 58 records, 0 errors; `test_reports/phase1-historical-loader.md` |
+| 1.7 | Calendar & dashboard behaviour defined | COMPLETED | `requirements.md` FR-ATT-09/10, FR-MNT-05; `design.md` page specs |
+| 1.8 | Requirements documented with IDs | COMPLETED | `requirements.md` FR-*/NFR-* |
+| 1.9 | Unresolved rules reviewed with owner | BLOCKED | ADR 0003 sent for approval; Phase 1 review pending |
+
+**Early loader delivery (from planned 2.15):** `backend/app/etl/historical_seed.py` — preview +
+transactional, idempotent apply; `backend/tests/test_historical_seed.py` 32 tests passed; real
+seed dry-run 58 insert / 0 errors. Wiring it to the real application DB stays in 2.15.
 
 ## Phase 2 — Database & architecture
 
@@ -41,7 +45,7 @@ Last updated: 2026-12-17
 | 2.12 | Alembic initial migration | NOT_STARTED |
 | 2.13 | ACID transaction manager | NOT_STARTED |
 | 2.14 | Integrity/rollback/concurrency tests | NOT_STARTED |
-| 2.15 | One-time historical loader | NOT_STARTED (blocked on 1.6 rows) |
+| 2.15 | One-time historical loader → real DB | IN_PROGRESS — loader module + tests done (Phase 1 early delivery); DB wiring awaits schema |
 
 ## Phase 3 — UI/UX design system
 

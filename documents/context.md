@@ -1,14 +1,39 @@
 # context.md — Living project state
 
 > Read this first in every session. Update it after every milestone.
-> Last updated: 2026-12-17 (Phase 0.7)
+> Last updated: 2026-12-17 (Phase 1.1 / 1.6 + historical loader)
 
 ## Current position
 
-- **Phase:** 0 — Environment, GitHub, governance → **VERIFIED / complete**
-- **Latest commit on `main`:** `5f54aa1` (pushed to `origin/main`, verified via `git ls-remote`)
-- **Next milestone:** Phase 1.1 — define attendance domain; then Phase 1.3 / 1.6 (owner input needed)
-- **Application code:** none yet (intentional — Phase 0 must not implement features)
+- **Phase:** 1 — Domain analysis and requirements. 1.1, 1.2, 1.4, 1.5, 1.6, 1.7, 1.8 done.
+  **Blocked:** 1.3 & 1.9 (owner answers to ADR 0003). Phase 2 **not started** (awaits Phase 1 review).
+- **Latest commit on `main`:** `b2c2bf5` (Phase 0 verified) + Phase 1 commits pushed after this update.
+- **Next milestone:** owner answers to OPEN-1..10 (`documents/decisions/0003-open-leave-and-average-policies.md`),
+  then Phase 1 review → Phase 2.
+- **Application code so far:** only `backend/app/etl/historical_seed.py` (one-time historical
+  loader) with 32 tests. No web API, no DB schema/migration yet.
+
+### Phase 1 progress (2026-12-17)
+
+| Item | State |
+|---|---|
+| Historical dataset | `backend/data/attendance_seed_2026.json` — 58 records, Oct 20–Dec 16 2026, gitignored, SHA-256 `c1dad1de…`, validated 0 problems |
+| Status counts | Attendance 37 · Weekly off 15 · Paid leave 3 · Holiday + weekly off 1 · Attendance – missing punch 1 · Not logged 1 |
+| Data consistency | 0 combined-floor mismatches, 0 span gaps; NULL durations preserved; no zeros; no punch timestamps |
+| Loader | `backend/app/etl/historical_seed.py`: `read_seed` / `preview` / `apply`; CLI `python -m app.etl.historical_seed preview\|apply --file <json> --db <sqlite>`; explicit invocation only; BEGIN IMMEDIATE; idempotent; skip/overwrite conflict policy; manual rows never overwritten |
+| Tests | `backend/tests/test_historical_seed.py` — **32 passed**; ruff/format/mypy clean (report: `test_reports/phase1-historical-loader.md`) |
+| Open policies | ADR 0003 — OPEN-1..10 still await owner; provisional defaults only |
+
+### Verified commands (Phase 1)
+
+```powershell
+.\.venv\Scripts\pytest.exe                       # 32 passed
+.\.venv\Scripts\ruff.exe check backend           # All checks passed!
+.\.venv\Scripts\mypy.exe backend\app             # Success: no issues found in 2 source files
+.\.venv\Scripts\python.exe -m app.etl.historical_seed preview --file backend/data/attendance_seed_2026.json --db <db>
+```
+
+(PowerShell needs `$env:PYTHONPATH="backend"` before `python -m app.etl.historical_seed`.)
 
 ### Phase 0 completion summary (2026-12-17)
 
@@ -71,9 +96,11 @@ None implemented. Planned base `http://127.0.0.1:8000/api/v1`, cookie JWT + CSRF
 
 | # | Issue | Affects | Owner action |
 |---|---|---|---|
-| 1 | Attendance rows for Oct 20 – Dec 16, 2026 not provided in conversation (only range given) | 1.6, 2.15, 4.11 | supply file path or paste rows |
-| 2 | Leave-credit/denominator policies unanswered (see `business_rules.md` OPEN-1..8) | 1.3, 4.7 | answer in Phase 1 |
+| 1 | ~~Attendance rows missing~~ **resolved 2026-12-17** — 58 records validated from `backend/data/attendance_seed_2026.json` | 1.6, 2.15 | none |
+| 2 | Leave-credit/denominator/projection policies unanswered — OPEN-1..10 in ADR 0003 | 1.3, 4.7, 4.14 | answer ADR 0003 (`OPEN-1=A, ...`) |
 | 3 | npm scripts blocked in PS (`npm.ps1`) — workaround `npm.cmd` works | Phase 5 | none |
+| 4 | Loader `apply()` not yet wired to the application DB (no schema/migration yet) | 2.15 | none — Phase 2 |
+| 5 | No seeded statuses/colours in the DB yet (loader requires them present) | 2.15 | none — Phase 2 seeds |
 
 ## Startup commands (once backend exists)
 

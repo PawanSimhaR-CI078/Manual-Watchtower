@@ -84,7 +84,19 @@ import_batches (independent; records ingestion runs)
 | Working day | A date whose attendance status has `counts_as_working_day = true` (exact set is OPEN-1/2) |
 | Discrepancy | A row where `combined_floor_seconds != floor_2 + floor_1` (both sides non-null), or where a status/measure combination is contradictory |
 | Missing value | `—` in source → SQL NULL. Never converted to 0 |
-| Historical dataset | Attendance records covering 2026-10-20 … 2026-12-16, aggregate durations + status, no punch times |
+| Historical dataset | Attendance records covering 2026-10-20 … 2026-12-16 (58 rows, seed file `backend/data/attendance_seed_2026.json`, gitignored), aggregate durations + status, no punch times |
+
+## Historical dataset profile (validated 2026-12-17)
+
+| Measure | Observed |
+|---|---|
+| Records | 58 (contiguous dates, weekdays verified) |
+| Statuses | Attendance 37 · Weekly off 15 · Paid leave 3 · Holiday + weekly off 1 · Attendance – missing punch 1 · Not logged 1 |
+| Period | 2026-10-20 → 2026-12-16 |
+| NULL durations | floor_2 20 · floor_1 38 · combined 20 · break 20 · span 20 (no zeros) |
+| Consistency | 0 combined mismatches, 0 span gaps in supplied data |
+| Punch timestamps | none (`first_check_in` / `last_check_out` NULL for all historical rows) |
+| Source integrity | SHA-256 `c1dad1de626f8943a5dbbb90a462c32ea465ba2025d39060d0bb434ea599fd0e` |
 
 ## Key workflows
 

@@ -80,3 +80,51 @@ Newest entries last. Never fabricate results; record only what was actually obse
 ### Remaining work
 
 - Phase 1.1 → 1.9. Blocked inputs: attendance rows (1.6) and leave policy answers (1.3).
+
+---
+
+## 2026-12-17 — Phase 1.1 / 1.2 / 1.4–1.8 + historical dataset & one-time loader
+
+**Milestones:** 1.1, 1.2, 1.4, 1.5, 1.6, 1.7, 1.8 completed; 1.3, 1.9 blocked on owner (ADR 0003).
+
+### Dataset
+
+- Seed file found in workspace root → moved to `backend/data/attendance_seed_2026.json`.
+  `git check-ignore` → `.gitignore:34:backend/data/*` matches it; `git status` clean.
+- Validation against the supplied TSV/JSON: 58 records, 58 declared, dates contiguous
+  2026-10-20 → 2026-12-16, weekdays match, every `*_seconds` equals its `source_durations` string,
+  combined = floor_2 + floor_1, span = combined + break, **0 problems**.
+- Status counts: Not logged 1 · Attendance 37 · Weekly off 15 · Paid leave 3 ·
+  Holiday + weekly off 1 · Attendance – missing punch 1. NULL counts: floor_2 20, floor_1 38,
+  combined 20, break 20, span 20; zero values 0.
+- SHA-256 `c1dad1de626f8943a5dbbb90a462c32ea465ba2025d39060d0bb434ea599fd0e`.
+
+### Files created
+
+- `backend/app/etl/__init__.py`, `backend/app/etl/historical_seed.py` — seed loader
+  (`parse_duration`, `read_seed`, `preview`, `apply`, quality flags, CLI).
+- `backend/tests/test_historical_seed.py` — 32 tests (synthetic fixtures only).
+- `documents/decisions/0003-open-leave-and-average-policies.md` — OPEN-1..10 decision paper.
+- `documents/test_reports/phase1-historical-loader.md` — observed validation/test evidence.
+
+### Files updated
+
+- `documents/decisions/0002-historical-dataset.md` (dataset received), `documents/domain_model.md`
+  (dataset profile), `documents/business_rules.md` (validation findings), `documents/context.md`,
+  `documents/implementation_checklist.md`, `pyproject.toml` (per-file ruff ignores), this log.
+
+### Tests executed (actual)
+
+- `.\.venv\Scripts\pytest.exe` → **32 passed in 3.05s** (first run: 30 passed / 2 failed because the
+  loader mutated `conn.row_factory`; fixed in `_rows_by_date` by using a local cursor).
+- `.\.venv\Scripts\ruff.exe check backend` → All checks passed!
+- `.\.venv\Scripts\ruff.exe format --check backend` → 3 files already formatted.
+- `.\.venv\Scripts\mypy.exe backend\app` → Success: no issues found in 2 source files.
+- Dry-run preview of the real seed against a temp schema → `total=58 insert=58 update=0
+  unchanged=0 errors=0 warnings=0`, flags none.
+
+### Not done / blocked
+
+- Loader not yet run against the real app DB (no schema/migration — Phase 2, milestone 2.15).
+- OPEN-1..10 unanswered → 1.3 / 1.9 open; policy-dependent calculations configurable/pending.
+- Phase 2 not started, per instruction to await Phase 1 review.

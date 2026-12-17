@@ -32,6 +32,17 @@ centralised in one settings object and clearly surfaced in the UI until the owne
   row are "unknown/no record", reported separately from non-office days.
 - BR-A-06 A date with no attendance row is distinct from a row with status `NOT_LOGGED`.
 
+### Dataset validation findings (2026-12-17, 58 records Oct 20 – Dec 16 2026)
+
+- Status distribution: 37 Attendance, 1 Attendance – missing punch, 3 Paid leave, 15 Weekly off,
+  1 Holiday + weekly off, 1 Not logged. No `HOLIDAY`-only row in this range.
+- No `COMBINED_FLOOR_MISMATCH` and no `SPAN_GAP` in the dataset: `combined = floor_2 + floor_1`
+  and `span = combined + break` hold on every worked row. The checks remain active for future
+  manual entries.
+- NULL counts: floor_2 20, floor_1 38, combined 20, break 20, span 20; zero values: none.
+- Open policies are listed in `decisions/0003-open-leave-and-average-policies.md` and remain
+  **unresolved**; policy-dependent results carry a provisional marker.
+
 ## 3. Leave, weekly-off and holiday policy — OPEN
 
 These directly change averages, surplus/deficit, projections and max-leave. **Do not implement a
