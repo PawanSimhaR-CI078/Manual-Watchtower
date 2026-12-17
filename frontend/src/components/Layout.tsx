@@ -50,10 +50,16 @@ export function Layout() {
     setUser(null);
   }
 
-  function toggleTheme() {
+  async function toggleTheme() {
     const theme = dark ? "light" : "dark";
     applyTheme(theme);
     setDark(!dark);
+    if (user) setUser({ ...user, theme });
+    try {
+      await api.patch("/settings", { theme });
+    } catch {
+      /* local theme still applies for this session */
+    }
   }
 
   return (

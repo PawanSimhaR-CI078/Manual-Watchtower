@@ -768,3 +768,123 @@ def test_maintenance_backup_and_info(client: TestClient) -> None:
         ).status_code
         == 422
     )
+
+
+KEKA_A = """dec 16
+2nd Floor
+8:34:58
+14:00:46
+14:32:47
+17:42:02
+17:43:53
+19:45:34
+Day Logs
+8:34:58
+19:45:34
+"""
+
+KEKA_B = """28 oct
+First Floor
+9:05:34
+9:52:49
+9:54:38
+10:20:52
+10:22:06
+MISSING
+2nd Floor
+9:10:56
+9:52:24
+9:54:57
+10:20:34
+10:22:26
+13:33:22
+14:03:04
+17:06:16
+17:17:32
+19:13:13
+Day Logs
+9:05:34
+19:13:13
+"""
+
+
+def test_keka_preview_and_commit_with_punches(client: TestClient) -> None:
+    h = _setup_with_headers(client)
+    p = client.post(
+        f"{API}/imports/keka/preview",
+        headers=h,
+        json={"raw_text": KEKA_A + "\n" + KEKA_B, "year": 2026},
+    )
+    assert p.status_code == 200, p.text
+    body = p.json()
+    assert body["errors"] == []
+    assert body["total"] == 2 and body["inserted"] == 2
+    by_date = {r["log_date"]: r for r in body["rows"]}
+    assert by_date["2026-12-16"]["status_code"] == "ATTENDANCE"
+    assert by_date["2026-10-28"]["status_code"] == "MISSING_PUNCH"
+    assert "MISSING_PUNCH" in by_date["2026-10-28"]["flags"]
+    assert by_date["2026-10-28"]["punch_count"] > 0
+
+    c = client.post(
+        f"{API}/imports/keka/commit",
+        headers=h,
+        json={"raw_text": KEKA_A + "\n" + KEKA_B, "year": 2026, "conflict_policy": "skip"},
+    )
+    assert c.status_code == 200, c.text
+    res = c.json()
+    assert res["status"] == "COMPLETED" and res["inserted"] == 2 and res["updated"] == 0
+
+    # Daily row and raw punch pairs persisted.
+    day = client.get(f"{API}/attendance/2026-10-28").json()
+    assert day["status"]["status_code"] == "MISSING_PUNCH"
+    assert day["source_kind"] == "KEKA_RAW"
+    assert day["floor_2_seconds"] and day["floor_1_seconds"]
+    assert len(day["punches"]) == by_date["2026-10-28"]["punch_count"]
+    assert any(p["is_missing_punch"] for p in day["punches"])
+    day_a = client.get(f"{API}/attendance/2026-12-16").json()
+    assert len(day_a["punches"]) == 3
+
+    # Re-commit same text changes nothing.
+    c2 = client.post(
+        f"{API}/imports/keka/commit",
+        headers=h,
+        json={"raw_text": KEKA_A + "\n" + KEKA_B, "year": 2026, "conflict_policy": "skip"},
+    )
+    assert c2.status_code == 200 and c2.json()["unchanged"] == 2 and c2.json()["inserted"] == 0
+    hist = client.get(f"{API}/imports").json()
+    assert hist[0]["source_kind"] == "KEKA_RAW"
+
+
+def test_keka_never_overwrites_manual_and_rejects_parse_errors(client: TestClient) -> None:
+    h = _setup_with_headers(client)
+    r = client.post(
+        f"{API}/attendance",
+        headers=h,
+        json={
+            "log_date": "2026-12-16",
+            "status_code": "PAID_LEAVE",
+            "remarks": "manual entry",
+        },
+    )
+    assert r.status_code == 201
+    p = client.post(
+        f"{API}/imports/keka/preview", headers=h, json={"raw_text": KEKA_A, "year": 2026}
+    )
+    body = p.json()
+    assert body["rows"][0]["action"] == "skip_manual"
+    assert body["skipped"] == 1
+    c = client.post(
+        f"{API}/imports/keka/commit",
+        headers=h,
+        json={"raw_text": KEKA_A, "year": 2026, "conflict_policy": "overwrite"},
+    )
+    assert c.status_code == 200 and c.json()["skipped"] == 1 and c.json()["inserted"] == 0
+    day = client.get(f"{API}/attendance/2026-12-16").json()
+    assert day["status"]["status_code"] == "PAID_LEAVE" and day["source_kind"] == "MANUAL"
+
+    bad = client.post(
+        f"{API}/imports/keka/commit",
+        headers=h,
+        json={"raw_text": "2nd Floor\n9:00:00\n10:00:00", "year": 2026},
+    )
+    assert bad.status_code == 422
