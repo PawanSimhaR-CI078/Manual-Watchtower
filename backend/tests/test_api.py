@@ -606,6 +606,75 @@ def test_expenses_categories_budgets_analytics_calendar(client: TestClient) -> N
     assert client.delete(f"{API}/categories/{food['category_id']}", headers=h).status_code == 409
 
 
+def test_calendar_events_crud(client: TestClient) -> None:
+    h = _setup_with_headers(client)
+    r = client.post(
+        f"{API}/calendar/events",
+        headers=h,
+        json={
+            "event_date": "2026-12-20",
+            "title": "Dentist",
+            "event_time": "10:30",
+            "notes": "Bring reports",
+        },
+    )
+    assert r.status_code == 201, r.text
+    eid = r.json()["event_id"]
+    assert r.json()["event_time"] == "10:30"
+    # Invalid date, empty title and bad time are rejected.
+    assert (
+        client.post(
+            f"{API}/calendar/events", headers=h, json={"event_date": "2026-13-01", "title": "x"}
+        ).status_code
+        == 422
+    )
+    assert (
+        client.post(
+            f"{API}/calendar/events", headers=h, json={"event_date": "2026-12-20", "title": ""}
+        ).status_code
+        == 422
+    )
+    assert (
+        client.post(
+            f"{API}/calendar/events",
+            headers=h,
+            json={"event_date": "2026-12-20", "title": "x", "event_time": "25:00"},
+        ).status_code
+        == 422
+    )
+    # Mutations require CSRF.
+    assert (
+        client.post(
+            f"{API}/calendar/events", json={"event_date": "2026-12-20", "title": "x"}
+        ).status_code
+        == 403
+    )
+    # The month view carries the events per day.
+    cal = client.get(f"{API}/calendar?year=2026&month=12").json()
+    assert cal["days"][19]["events"][0]["title"] == "Dentist"
+    # List by date, patch and delete.
+    lst = client.get(f"{API}/calendar/events?date=2026-12-20").json()
+    assert len(lst) == 1 and lst[0]["event_id"] == eid
+    r = client.patch(
+        f"{API}/calendar/events/{eid}",
+        headers=h,
+        json={"event_date": "2026-12-21", "title": "Dentist moved", "event_time": None},
+    )
+    assert r.status_code == 200 and r.json()["event_date"] == "2026-12-21"
+    assert client.get(f"{API}/calendar/events?date=2026-12-20").json() == []
+    assert client.delete(f"{API}/calendar/events/{eid}", headers=h).status_code == 204
+    assert client.get(f"{API}/calendar/events?date=2026-12-21").json() == []
+    # Range listing for the month grid.
+    client.post(
+        f"{API}/calendar/events", headers=h, json={"event_date": "2026-11-30", "title": "Nov"}
+    )
+    client.post(
+        f"{API}/calendar/events", headers=h, json={"event_date": "2026-12-02", "title": "Dec"}
+    )
+    rng = client.get(f"{API}/calendar/events?from=2026-12-01&to=2026-12-31").json()
+    assert [e["title"] for e in rng] == ["Dec"]
+
+
 def test_historical_import_preview_and_commit(client: TestClient, tmp_path: Path) -> None:
     h = _setup_with_headers(client)
     seed = {

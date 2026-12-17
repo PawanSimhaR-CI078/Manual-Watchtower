@@ -69,7 +69,7 @@ seed dry-run 58 insert / 0 errors. Wiring it to the real application DB stays in
 | 4.10 | Monthly budgets | VERIFIED — upsert per category/month, spent/remaining/over-budget/projected month-end |
 | 4.11 | Historical loader API | VERIFIED — `app/routers/imports.py`: upload preview (hash, rows, flags, errors), commit with conflict policy, history; transactional |
 | 4.12 | Excel export (OPTIONAL, post-release) | DEFERRED |
-| 4.13 | Calendar aggregation | VERIFIED — `app/routers/calendar.py`: per-day attendance + expense totals |
+| 4.13 | Calendar aggregation | VERIFIED — `app/routers/calendar.py`: per-day attendance + expense totals + events; event CRUD (`/calendar/events`) |
 | 4.14 | Analytics | VERIFIED — `/expenses/analytics`: category, type, payment method, day, month, office/non-office split, savings separated |
 | 4.15 | Database inspector | VERIFIED — `app/routers/inspector.py`: read-only allow-listed tables, no raw SQL, filter operators allow-listed, sensitive columns hidden |
 | 4.16 | Backup & restore | VERIFIED — `app/routers/maintenance.py`: SQLite Online Backup API, integrity_check, sha256, verify, restore with typed confirm + automatic safety backup |

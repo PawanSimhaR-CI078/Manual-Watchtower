@@ -5,7 +5,7 @@ application. Everything runs on your Windows machine at `http://127.0.0.1:8000` 
 mandatory external APIs, no telemetry.
 
 > **Status (2026-12-17):** Phases 0–5 are built and the app is running: SQLite database + Alembic
-> migrations, FastAPI backend (`/api/v1`), and a React 19 SPA served by FastAPI. 56 backend tests
+> migrations, FastAPI backend (`/api/v1`), and a React 19 SPA served by FastAPI. 63 backend tests
 > pass. Leave/average policy OPEN-1..10 is still **provisional** until confirmed in Settings.
 > See `documents/context.md` and `documents/implementation_checklist.md`.
 
@@ -69,7 +69,7 @@ backend/
     routers/           auth, settings, attendance, intelligence, expenses, calendar, imports,
                        inspector, maintenance
   migrations/          Alembic env + versions 0001_initial, 0002_flexible_target
-  tests/               56 tests (loader, database, API)
+  tests/               63 tests (loader, database, API)
   data/                gitignored: real DB, seed JSON, backups
 frontend/
   src/                 App.tsx, api.ts, components/, lib/, pages/ (Auth, Dashboard, Attendance,

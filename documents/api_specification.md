@@ -70,7 +70,10 @@ Common errors: 400 `BAD_REQUEST`, 401 `UNAUTHENTICATED`, 403 `CSRF_FAILED`/`FORB
 
 | Method | Path | Notes |
 |---|---|---|
-| GET | `/calendar?year&month` | per-day: attendance summary (status code/label/colours, combined, span, break, flags), expense total, has_expense; plus month totals |
+| GET | `/calendar?year&month` | per-day: attendance summary (status code/label/colours, combined, span, break, flags), expense total, has_expense, events list; plus month totals |
+| GET | `/calendar/events?date` or `?from&to` | events ordered by date/time; `date` and range filters combine |
+| POST | `/calendar/events` | `{event_date, title, event_time? HH:MM, notes?}` → 201 |
+| PATCH/DELETE | `/calendar/events/{event_id}` | PATCH takes the full event body; DELETE → 204 |
 
 ## Data management
 

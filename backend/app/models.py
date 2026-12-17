@@ -223,6 +223,21 @@ class Expense(AuditMixin, Base):
     payment_method: Mapped[PaymentMethod] = relationship(lazy="joined")
 
 
+class CalendarEvent(AuditMixin, Base):
+    __tablename__ = "calendar_events"
+    __table_args__ = (
+        CheckConstraint(
+            "event_date GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'", name="ck_event_date"
+        ),
+        Index("ix_calendar_events_event_date", "event_date"),
+    )
+    event_id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    event_date: Mapped[str] = mapped_column(String(10), nullable=False)
+    title: Mapped[str] = mapped_column(String(120), nullable=False)
+    event_time: Mapped[str | None] = mapped_column(String(5), nullable=True)  # HH:MM
+    notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+
 class CategoryBudget(AuditMixin, Base):
     __tablename__ = "category_budgets"
     __table_args__ = (

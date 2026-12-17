@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-label="hero orbit glow placeholder">
+  <defs>
+    <radialGradient id="o" cx="72%" cy="46%" r="30%">
+      <stop offset="0" stop-color="#fdba74" stop-opacity=".9"/>
+      <stop offset=".35" stop-color="#f97316" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#f97316" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="p" cx="24%" cy="40%" r="35%">
+      <stop offset="0" stop-color="#7c3aed" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#7c3aed" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="800" fill="none"/>
+  <rect width="1200" height="800" fill="url(#p)"/>
+  <rect width="1200" height="800" fill="url(#o)"/>
+  <ellipse cx="600" cy="400" rx="420" ry="150" fill="none" stroke="#ffffff" stroke-opacity=".16"/>
+  <ellipse cx="600" cy="400" rx="500" ry="180" fill="none" stroke="#ffffff" stroke-opacity=".09" transform="rotate(-12 600 400)"/>
+  <text x="32" y="768" font-family="Arial, sans-serif" font-size="18" fill="#ffffff" fill-opacity=".45">hero-orbit-glow</text>
+  <text x="32" y="790" font-family="Arial, sans-serif" font-size="13" letter-spacing="1.5" fill="#f97316" fill-opacity=".85">PLACEHOLDER - REPLACE WITH LICENSED ARTWORK</text>
+</svg>

@@ -167,3 +167,74 @@ Newest entries last. Never fabricate results; record only what was actually obse
 - Settings PATCH/GET and `/auth/me` expose and validate these (expected target 7h–12h in 15-min steps; window HH:MM, end after start).
 - UI: Settings → "Company expectation (informational)" with hours/minutes dropdowns + start/end time inputs; Dashboard shows "Company expectation: 9h/day · window 09:00–18:00" next to target info.
 - Tests: 56 passed (added company expectation defaults/update/validation asserts); ruff/format/mypy clean; frontend typecheck/build clean; server restarted.
+
+## 2026-12-17 - fix(calendar): Calendar page hung on load; week/day views broken
+
+- Root cause: date loops in `CalendarPage.tsx` used `d = new Date(d)`, which never advances the date -> infinite loop blocked render (page never loaded). Month view loop was also dead code (its `dates` array was unused).
+- Fixed week-view loop to advance with `d.setDate(d.getDate() + 1)`; removed dead month-view loop; removed 7 stray placeholder cells in week grid; day number now derived from the cell date; removed `{Empty}` rendered as a React child in day view (crashes).
+- Verified: `npm.cmd run typecheck` clean; `npm.cmd run build` succeeded (803 kB bundle). Not browser-tested.
+
+## 2026-12-17 - feat(calendar): Year/Month/Day redesign + per-day events (to-dos)
+
+- Backend: `CalendarEvent` model (`calendar_events`: event_date, title, event_time HH:MM optional, notes optional) + migration `0004_calendar_events`; event CRUD at `/calendar/events` (GET by date or range, POST, PATCH, DELETE) with CSRF on mutations; `/calendar` month payload now embeds each day's events.
+- Frontend: Calendar rebuilt around Year / Month / Today (3 buttons). Year = 12 mini months; Month = Monday-first 6-week grid with grayed adjacent-month days; Day = prev | date | next on one line, attendance strip, that day's expense list, and add/delete events (title, optional time, optional note).
+- Also fixed earlier today: CalendarPage infinite date loop that froze the page on load.
+- Tests: `pytest` 63 passed (new `test_calendar_events_crud`; alembic head assertion updated to 0004). ruff/format/mypy clean (one pre-existing S105 in `keka_raw.py`, untouched). `npm.cmd run typecheck` and `run build` clean. Server restarted on 127.0.0.1:8000.
+
+## 2026-12-17 - feat(calendar): day-view polish - big date, 7-day strip, bundled font, view transitions
+
+- Day view: large centered date (day number + month + year) with the weekday above; "Today" is now only a small chip, never a replacement for the date. Replaced the prev/next buttons with a 7-day strip (3 before + selected + 3 after), each day clickable, today dotted, selection pill-highlighted; day-nav arrows still step one day.
+- Look & feel: Plus Jakarta Sans bundled locally via `@fontsource-variable/plus-jakarta-sans` (no CDN, local-first). Pill-shaped toolbar tabs, active-tab shadow, hover/active transitions, and a `view-enter` rise-in animation on every view change (disabled under `prefers-reduced-motion`).
+- Icons stay on the installed Lucide SVG set rather than adding a Google icon font (extra dependency + network for a local-first app).
+- Verified: `npm.cmd run typecheck` and `run build` clean; server restarted on 127.0.0.1:8000 (health ok). Not browser-tested.
+
+## 2026-12-17 - fix(calendar): Today opens day view; day attendance in a bento grid
+
+- Toolbar: Today now navigates to the day view for today (was staying on month). Active state is per-mode only - Month no longer keeps Today purple, and Today is only highlighted when the day view is actually showing today.
+- Day view: attendance details moved from one tiny strip into a bento grid - Status card, Check-in, Check-out, a large Combined floor (total), Total span, Break/outside. Missing attendance shows "No attendance recorded" with dashes instead of hiding the section.
+- Verified: `npm.cmd run typecheck` and `run build` clean; server restarted on 127.0.0.1:8000 (health ok). Not browser-tested.
+
+## 2026-12-17 - docs: EGM bootstrap README maps
+
+- Ran the EGM bootstrap orchestrator over the repo (documentation only, no source changes). Created 16 colocated README.md maps: backend, app, routers, services, etl, migrations, tests; frontend root, src, pages, components, lib; documents root, decisions, implementation, test_reports.
+- Root README test counts refreshed 56 -> 63 to match the current suite. Root README otherwise untouched.
+
+## 2026-12-17 - feat(ui): landing page at /welcome + Motion/Lenis foundation
+
+- Added `motion` and `lenis` to the frontend. New `LandingPage` (nav, hero with ambient CSS orb + live month preview card, bento feature grid, local-first section, CTA, footer), lazy-loaded so landing-only deps stay out of the app shell chunk (landing 48 KB gzip; shell unchanged at 229 KB).
+- Routing: BrowserRouter now wraps both states. Logged out: `/welcome` = landing, `/login` = auth, anything else redirects to `/welcome`. Logged in: the app routes as before.
+- Motion discipline (from egm-design/egm-zoom-out audits): Lenis only on the landing and destroyed on unmount, disabled under prefers-reduced-motion; Motion entrances gated the same way; no 3D yet (CSS ambient visual instead of three/drei).
+- Verified: `npm.cmd run typecheck` and `run build` clean; server restarted on 127.0.0.1:8000 (health ok, /welcome served 200).
+
+## 2026-12-17 - feat(ui): app shell - grouped nav, command palette, page transitions
+
+- Sidebar nav grouped into Overview / Tracking / Data / System with section labels, hover icon motion and an active dot; sidebar footer states the local-only nature.
+- Ctrl+K command palette (also a header trigger): fuzzy-ish filter over all pages, Enter jumps to the first match, Esc/backdrop closes.
+- Route transitions: Outlet wrapped in a keyed `view-enter` container so every page change fades/rises (reduced-motion safe).
+- Header: current page label, pill controls, palette shortcut hint. Rounder controls throughout.
+- Verified: `npm.cmd run typecheck` and `run build` clean (shell 230 KB gzip); server restarted, health ok.
+
+## 2026-12-17 - feat(dashboard): live Today hero card
+
+- Dashboard now opens with a Today card: full date, attendance status badge (or "No attendance recorded"), large combined floor, check-in, check-out, today's spend and event count - fetched from `/calendar` for the current month.
+- All existing month intelligence (KPIs, chart, leave planner, excluded days, exit calculator) kept unchanged.
+- Verified: `npm.cmd run typecheck` and `run build` clean; server restarted, health ok.
+
+## 2026-12-17 - feat(landing): lazy-loaded 3D hero (three + R3F + drei)
+
+- Installed `three`, `@react-three/fiber`, `@react-three/drei` (+ `@types/three`). New `components/Hero3D.tsx`: floating torus knot + wireframe icosahedra with simple lights (no CDN Environment presets), transparent canvas over the hero.
+- Loaded with `React.lazy` + `Suspense` + a quiet error boundary, only when prefers-reduced-motion is off. Hero3D chunk is 251 KB gzip and never enters the shell; landing chunk stays 48 KB and the app shell 231 KB.
+- Verified: `npm.cmd run typecheck` and `run build` clean; server restarted, health ok. Not browser-tested (WebGL not exercised here).
+
+## 2026-12-17 - feat(landing): cursor-reactive 3D + local image band
+
+- Hero3D objects now tilt toward the cursor (window-level pointermove tracking in a CursorRig, lerped in useFrame; canvas stays pointer-events-none so hero buttons remain clickable).
+- Downloaded 3 photos (Picsum/Unsplash) once and saved them under `frontend/src/assets/landing/` with a `CREDITS.md`; displayed as a decorative lazy-loaded image band on the landing (empty alt, width/height set, no hotlinking).
+- Added `vite-env.d.ts` so image imports typecheck.
+- Verified: `npm.cmd run typecheck` and `run build` clean; server restarted, health ok. Not browser-tested (WebGL and cursor feel unverified here).
+
+## 2026-12-17 - feat(landing): editorial pass inspired by leoparpeix.com
+
+- Browsed https://www.leoparpeix.com (Home/About/Work/Playground) with the in-app browser to study its UI/UX: typography-led hero, numbered project index, scroll-driven storytelling, Lenis smooth scroll, custom cursor, heavy video use, OG metadata; no prefers-reduced-motion handling and user-scalable=no (both deliberately NOT copied).
+- Landing updated: hero headline enlarged; features converted from a card grid to a numbered editorial index (01..06) with hover states; new oversized statement section ("Built for one person. Yours only."); Motion `whileInView` scroll reveals (once, reduced-motion safe) on features, statement, privacy band and CTA.
+- Verified: `npm.cmd run typecheck` and `run build` clean (landing chunk 49 KB gzip); server restarted, health ok. Not browser-tested.

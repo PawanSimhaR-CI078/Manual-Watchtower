@@ -1,8 +1,13 @@
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { createContext, lazy, Suspense, useCallback, useContext, useEffect, useState } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { api, setCsrf, setOnUnauthorized } from "./api";
 import { AuthPage } from "./pages/AuthPage";
 import { Layout } from "./components/Layout";
+
+// Landing (and its landing-only deps: Lenis, Motion) stay out of the app shell chunk.
+const LandingPage = lazy(() =>
+  import("./pages/LandingPage").then((m) => ({ default: m.LandingPage })),
+);
 import { DashboardPage } from "./pages/DashboardPage";
 import { AttendancePage } from "./pages/AttendancePage";
 import { CalendarPage } from "./pages/CalendarPage";
@@ -78,7 +83,31 @@ export function App() {
   if (!booted) return <div className="flex min-h-screen items-center justify-center text-sm text-slate-500">Loading…</div>;
 
   if (!user) {
-    return <AuthPage setupRequired={setupRequired} onAuthed={onAuthed} />;
+    return (
+      <BrowserRouter>
+        <Routes>
+          <Route
+            path="/welcome"
+            element={
+              <Suspense
+                fallback={
+                  <div className="flex min-h-screen items-center justify-center text-sm text-slate-500">
+                    Loading…
+                  </div>
+                }
+              >
+                <LandingPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/login"
+            element={<AuthPage setupRequired={setupRequired} onAuthed={onAuthed} />}
+          />
+          <Route path="*" element={<Navigate to="/welcome" replace />} />
+        </Routes>
+      </BrowserRouter>
+    );
   }
 
   return (

@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis, ReferenceLine } from "recharts";
-import { Clock, Info, RefreshCw } from "lucide-react";
+import { CalendarDays, Clock, Info, RefreshCw } from "lucide-react";
 import { api } from "../api";
 import { Badge, Card, ErrorBox, PageHeader, Spinner, Stat } from "../components/ui";
-import { fmtDuration, todayIso } from "../lib/format";
+import { fmtDuration, fmtMoney, MONTHS, todayIso, WEEKDAYS } from "../lib/format";
 
 const TARGET_HOURS = [7, 8, 9, 10, 11, 12];
 const TARGET_MINUTES = [0, 15, 30, 45];
@@ -31,6 +31,15 @@ export function DashboardPage() {
   const [sim, setSim] = useState<any>(null);
   const [exitForm, setExitForm] = useState({ check_in: "09:00:00", target_seconds: 34200, break_seconds: 1800 });
   const [exitRes, setExitRes] = useState<any>(null);
+  const [todayCal, setTodayCal] = useState<any>(null);
+
+  useEffect(() => {
+    const t = todayIso();
+    api
+      .get(`/calendar?year=${t.slice(0, 4)}&month=${Number(t.slice(5, 7))}`)
+      .then((d) => setTodayCal(d.days.find((x: any) => x.date === t) ?? null))
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     api.get("/settings").then((s) => {
@@ -110,6 +119,9 @@ export function DashboardPage() {
         }
       />
       <ErrorBox message={error} />
+      <div className="mb-5">
+        <TodayCard data={todayCal} currency={settings?.default_currency ?? "INR"} />
+      </div>
       {summary && summary.policy_status === "provisional" && (
         <div className="mb-5 flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
           <Info size={17} className="mt-0.5 shrink-0" />
@@ -310,6 +322,72 @@ function MiniStat({ label, value }: { label: string; value: string }) {
     <div className="rounded-lg border border-slate-200 p-2.5 dark:border-slate-800">
       <div className="text-[11px] text-slate-500">{label}</div>
       <div className="mt-0.5 font-semibold tabular-nums">{value}</div>
+    </div>
+  );
+}
+
+function TodayCard({ data, currency }: { data: any; currency: string }) {
+  const t = todayIso();
+  const [ty, tm, td] = t.split("-").map(Number);
+  const weekday = WEEKDAYS[(new Date(ty, tm - 1, td).getDay() + 6) % 7];
+  const att = data?.attendance;
+  const events: any[] = data?.events ?? [];
+  return (
+    <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-shadow duration-200 hover:shadow-md dark:border-slate-800 dark:bg-slate-900">
+      <div
+        aria-hidden
+        className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-indigo-500/10 blur-2xl"
+      />
+      <div className="relative flex flex-wrap items-center gap-x-8 gap-y-4">
+        <div className="min-w-48">
+          <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+            <CalendarDays size={12} /> Today
+          </div>
+          <div className="mt-1 text-2xl font-semibold tracking-tight">
+            {weekday}, {td} {MONTHS[tm - 1]} {ty}
+          </div>
+          <div className="mt-2">
+            {att ? (
+              <span
+                className="inline-block rounded-full px-2.5 py-0.5 text-xs font-medium"
+                style={{
+                  background: att.status.badge_bg_hex,
+                  color: att.status.badge_text_hex,
+                }}
+              >
+                {att.status.display_label}
+              </span>
+            ) : (
+              <span className="inline-block rounded-full bg-slate-100 px-2.5 py-0.5 text-xs text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+                No attendance recorded
+              </span>
+            )}
+          </div>
+        </div>
+        <div className="flex flex-1 flex-wrap items-center gap-x-8 gap-y-3">
+          <div>
+            <div className="text-[11px] font-medium uppercase tracking-wide text-slate-400">
+              Combined floor
+            </div>
+            <div className="text-3xl font-semibold tabular-nums">
+              {fmtDuration(att?.combined_floor_seconds)}
+            </div>
+          </div>
+          <TodayStat label="Check-in" value={att?.first_check_in ?? "—"} />
+          <TodayStat label="Check-out" value={att?.last_check_out ?? "—"} />
+          <TodayStat label="Spent" value={fmtMoney(data?.expense?.total_minor ?? 0, currency)} />
+          <TodayStat label="Events" value={String(events.length)} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function TodayStat({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <div className="text-[11px] font-medium uppercase tracking-wide text-slate-400">{label}</div>
+      <div className="mt-0.5 text-sm font-semibold tabular-nums">{value}</div>
     </div>
   );
 }

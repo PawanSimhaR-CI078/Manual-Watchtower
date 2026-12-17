@@ -196,7 +196,7 @@ def test_alembic_upgrade_creates_schema_and_seeds(
             assert len(session.scalars(select(PaymentMethod)).all()) == 6
             assert (
                 session.execute(text("select version_num from alembic_version")).scalar_one()
-                == "0003_company_expectation"
+                == "0004_calendar_events"
             )
             # Widened target constraint accepts 9h 15m and rejects 13h.
             session.add(

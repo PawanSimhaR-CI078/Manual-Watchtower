@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-label="hero brand pattern placeholder">
+  <rect width="1024" height="1024" fill="#0b0a10"/>
+  <g fill="none" stroke="#ffffff" stroke-opacity=".06">
+    <circle cx="512" cy="512" r="60"/>
+    <circle cx="512" cy="512" r="108"/>
+    <circle cx="512" cy="512" r="156"/>
+    <circle cx="512" cy="512" r="204"/>
+    <circle cx="512" cy="512" r="252"/>
+    <circle cx="512" cy="512" r="300"/>
+    <circle cx="512" cy="512" r="348"/>
+    <circle cx="512" cy="512" r="396"/>
+    <circle cx="512" cy="512" r="444"/>
+    <circle cx="512" cy="512" r="492"/>
+  </g>
+  <g fill="#ffffff" fill-opacity=".05">
+    <rect x="60" y="60" width="26" height="26" transform="rotate(45 73 73)"/>
+    <rect x="60" y="180" width="26" height="26" transform="rotate(45 73 193)"/>
+    <rect x="60" y="300" width="26" height="26" transform="rotate(45 73 313)"/>
+    <rect x="60" y="420" width="26" height="26" transform="rotate(45 73 433)"/>
+    <rect x="60" y="540" width="26" height="26" transform="rotate(45 73 553)"/>
+    <rect x="60" y="660" width="26" height="26" transform="rotate(45 73 673)"/>
+    <rect x="60" y="780" width="26" height="26" transform="rotate(45 73 793)"/>
+    <rect x="60" y="900" width="26" height="26" transform="rotate(45 73 913)"/>
+    <rect x="180" y="60" width="26" height="26" transform="rotate(45 193 73)"/>
+    <rect x="180" y="180" width="26" height="26" transform="rotate(45 193 193)"/>
+    <rect x="180" y="300" width="26" height="26" transform="rotate(45 193 313)"/>
+    <rect x="180" y="420" width="26" height="26" transform="rotate(45 193 433)"/>
+    <rect x="180" y="540" width="26" height="26" transform="rotate(45 193 553)"/>
+    <rect x="180" y="660" width="26" height="26" transform="rotate(45 193 673)"/>
+    <rect x="180" y="780" width="26" height="26" transform="rotate(45 193 793)"/>
+    <rect x="180" y="900" width="26" height="26" transform="rotate(45 193 913)"/>
+    <rect x="300" y="60" width="26" height="26" transform="rotate(45 313 73)"/>
+    <rect x="300" y="180" width="26" height="26" transform="rotate(45 313 193)"/>
+    <rect x="300" y="300" width="26" height="26" transform="rotate(45 313 313)"/>
+    <rect x="300" y="420" width="26" height="26" transform="rotate(45 313 433)"/>
+    <rect x="300" y="540" width="26" height="26" transform="rotate(45 313 553)"/>
+    <rect x="300" y="660" width="26" height="26" transform="rotate(45 313 673)"/>
+    <rect x="300" y="780" width="26" height="26" transform="rotate(45 313 793)"/>
+    <rect x="300" y="900" width="26" height="26" transform="rotate(45 313 913)"/>
+    <rect x="420" y="60" width="26" height="26" transform="rotate(45 433 73)"/>
+    <rect x="420" y="180" width="26" height="26" transform="rotate(45 433 193)"/>
+    <rect x="420" y="300" width="26" height="26" transform="rotate(45 433 313)"/>
+    <rect x="420" y="420" width="26" height="26" transform="rotate(45 433 433)"/>
+    <rect x="420" y="540" width="26" height="26" transform="rotate(45 433 553)"/>
+    <rect x="420" y="660" width="26" height="26" transform="rotate(45 433 673)"/>
+    <rect x="420" y="780" width="26" height="26" transform="rotate(45 433 793)"/>
+    <rect x="420" y="900" width="26" height="26" transform="rotate(45 433 913)"/>
+    <rect x="540" y="60" width="26" height="26" transform="rotate(45 553 73)"/>
+    <rect x="540" y="180" width="26" height="26" transform="rotate(45 553 193)"/>
+    <rect x="540" y="300" width="26" height="26" transform="rotate(45 553 313)"/>
+    <rect x="540" y="420" width="26" height="26" transform="rotate(45 553 433)"/>
+    <rect x="540" y="540" width="26" height="26" transform="rotate(45 553 553)"/>
+    <rect x="540" y="660" width="26" height="26" transform="rotate(45 553 673)"/>
+    <rect x="540" y="780" width="26" height="26" transform="rotate(45 553 793)"/>
+    <rect x="540" y="900" width="26" height="26" transform="rotate(45 553 913)"/>
+    <rect x="660" y="60" width="26" height="26" transform="rotate(45 673 73)"/>
+    <rect x="660" y="180" width="26" height="26" transform="rotate(45 673 193)"/>
+    <rect x="660" y="300" width="26" height="26" transform="rotate(45 673 313)"/>
+    <rect x="660" y="420" width="26" height="26" transform="rotate(45 673 433)"/>
+    <rect x="660" y="540" width="26" height="26" transform="rotate(45 673 553)"/>
+    <rect x="660" y="660" width="26" height="26" transform="rotate(45 673 673)"/>
+    <rect x="660" y="780" width="26" height="26" transform="rotate(45 673 793)"/>
+    <rect x="660" y="900" width="26" height="26" transform="rotate(45 673 913)"/>
+    <rect x="780" y="60" width="26" height="26" transform="rotate(45 793 73)"/>
+    <rect x="780" y="180" width="26" height="26" transform="rotate(45 793 193)"/>
+    <rect x="780" y="300" width="26" height="26" transform="rotate(45 793 313)"/>
+    <rect x="780" y="420" width="26" height="26" transform="rotate(45 793 433)"/>
+    <rect x="780" y="540" width="26" height="26" transform="rotate(45 793 553)"/>
+    <rect x="780" y="660" width="26" height="26" transform="rotate(45 793 673)"/>
+    <rect x="780" y="780" width="26" height="26" transform="rotate(45 793 793)"/>
+    <rect x="780" y="900" width="26" height="26" transform="rotate(45 793 913)"/>
+    <rect x="900" y="60" width="26" height="26" transform="rotate(45 913 73)"/>
+    <rect x="900" y="180" width="26" height="26" transform="rotate(45 913 193)"/>
+    <rect x="900" y="300" width="26" height="26" transform="rotate(45 913 313)"/>
+    <rect x="900" y="420" width="26" height="26" transform="rotate(45 913 433)"/>
+    <rect x="900" y="540" width="26" height="26" transform="rotate(45 913 553)"/>
+    <rect x="900" y="660" width="26" height="26" transform="rotate(45 913 673)"/>
+    <rect x="900" y="780" width="26" height="26" transform="rotate(45 913 793)"/>
+    <rect x="900" y="900" width="26" height="26" transform="rotate(45 913 913)"/>
+  </g>
+  <text x="32" y="984" font-family="Arial, sans-serif" font-size="18" fill="#ffffff" fill-opacity=".45">hero-brand-pattern</text>
+  <text x="32" y="1008" font-family="Arial, sans-serif" font-size="13" letter-spacing="1.5" fill="#f97316" fill-opacity=".85">PLACEHOLDER - REPLACE WITH LICENSED PATTERN ARTWORK</text>
+</svg>

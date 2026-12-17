@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="80" viewBox="0 0 240 80" role="img" aria-label="Alma Restaurant logo placeholder">
+  <rect width="240" height="80" fill="none"/>
+  <circle cx="30" cy="40" r="12" fill="none" stroke="#a78bfa" stroke-opacity=".5"/>
+  <circle cx="30" cy="40" r="4" fill="#f97316" fill-opacity=".7"/>
+  <text x="54" y="46" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="#ffffff" fill-opacity=".75">Alma Restaurant</text>
+  <text x="54" y="62" font-family="Arial, sans-serif" font-size="8" letter-spacing="1.2" fill="#f97316" fill-opacity=".7">LOGO PLACEHOLDER</text>
+</svg>
